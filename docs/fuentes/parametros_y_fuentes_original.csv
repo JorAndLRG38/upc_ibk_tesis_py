@@ -1,0 +1,13 @@
+parametro,valor,unidad,periodo,tipo,fuente_url,nota
+INEI ingreso promedio mensual,1925.9,S/ mes,Abr-2025 a Mar-2026,OFICIAL,https://www.inei.gob.pe/media/MenuRecursivo/boletines/empleo-nacional-i-trimestre-2026.pdf,INEI reporta 1925.9 nacional; 2093.7 urbano y 996.0 rural. Se usa como ancla de ingresos.
+INEI actividad económica - comercio,38.9,% de altas,II trimestre 2025,OFICIAL,https://www.inei.gob.pe/media/MenuRecursivo/boletines/boletin_demografia_empresarial_iit2025.pdf,Comercio y reparación concentró 38.9% de altas; se usa como ancla de mezcla sectorial.
+SBS tasa promedio microempresa MN,58.13,% anual,Sep-2026,OFICIAL,https://www.sbs.gob.pe/app/stats/TasaDiaria_3micro.asp,Referencia del sistema financiero para créditos a microempresa.
+SBS tasa promedio microempresa ME,20.94,% anual,Sep-2026,OFICIAL,https://www.sbs.gob.pe/app/stats/TasaDiaria_3micro.asp,Referencia del sistema financiero para créditos a microempresa.
+SBS activo fijo Interbank TEA,30 a 55,% TEA,tarifario comparativo SBS,OFICIAL,https://www.sbs.gob.pe/download/TipoTasa/files/00083_2_15.htm,Rango referencial para préstamo activo fijo publicado por SBS.
+SBS cartera alto riesgo bancos no especializados MYPE,5.3,%,Jun-2025,OFICIAL,https://www.sbs.gob.pe/Portals/0/OFICIO%20N%2050615%20-%202025%20-%20SBS-PRI.pdf,Control agregado de plausibilidad; no equivale al target de 1 día.
+Capital de trabajo / Activo fijo,80 / 20,%,2020-2026,REGLA_PROYECTO,,Definido por el proyecto.
+Créditos USD,<=15,%,2020-2026,REGLA_PROYECTO,,El generador usa aproximadamente 10%.
+Target incumplimiento,>=1 día de atraso en próximos 90 días,,2020-2026,REGLA_PROYECTO,,Snapshot máximo 02/06/2026 para observar 90 días completos hasta 31/08/2026.
+Tasas 2020-2025,curva anual diferenciada por fecha,,2020-2025,SUPUESTO_CALIBRADO,,No se presenta como serie oficial Interbank. Se calibra exclusivamente contra referencias SBS y se documenta en el generador.
+Tipo de cambio para normalización interna,valores anuales aproximados,,2020-2026,SUPUESTO_CALIBRADO,,Solo afecta la normalización del esfuerzo de pago en la simulación; no altera montos operativos ni agrega un campo de FX.
+Distribución geográfica,ponderación sintética,,2020-2026,SUPUESTO_CALIBRADO,,Ubigeos válidos y pesos sintéticos. No se presenta como distribución oficial.

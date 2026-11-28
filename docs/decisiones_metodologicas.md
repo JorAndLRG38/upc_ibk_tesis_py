@@ -9,7 +9,7 @@ La referencia es la tesis **Modelo predictivo basado en XGBoost para la identifi
 | Tema | Definición documentada | Estado técnico actual |
 |---|---|---|
 | Población y momento de decisión | Solicitudes de microempresas unipersonales (RUC 10) en originación; *application scoring*. | [Contrato](../training/config/data_contract.yaml) y [README](../README.md) alineados en su descripción; datos actuales sintéticos. |
-| Variable objetivo | `default_12m`: al menos 30 días de atraso durante los 12 meses posteriores al desembolso, según el glosario de la tesis. | El [contrato](../training/config/data_contract.yaml) declara esta definición; la etiqueta llega ya calculada y no se valida contra pagos reales. |
+| Variable objetivo | `default_12m`: al menos 30 días de atraso durante los 12 meses posteriores al desembolso, según el glosario de la tesis. | El usuario confirmó conservarla. La fuente sintética usa ≥1 día / 90 días desde snapshot: es otro objetivo. La [adaptación de Fase 2](./FASE2_DATOS_OBJETIVO.md) requiere reconstruir y validar la etiqueta de 12 meses. |
 | Selección de variables | Boruta seguido de RFECV. | [Sprint 2](../training/sprint2.py) implementa ambos en la base experimental numérica. |
 | Balanceo | SMOTE-ENN solo en entrenamiento. | Implementado en [Sprint 2](../training/sprint2.py), sin remuestrear validación o test. |
 | Modelo principal | XGBoost. | No existe entrenamiento XGBoost en el checkout revisado. |
@@ -39,3 +39,46 @@ El 14/11/2026 el usuario confirmó que “K2” fue un error al escribir y que l
 | D-05 | ¿Cómo combinar agrupación por cliente y control temporal con la validación cruzada estratificada descrita en la tesis? | Protocolo experimental de Fases 4 y 6. |
 
 La métrica **KS forma parte de la evaluación prevista**. Ningún resultado sintético demuestra cumplimiento de las metas de desempeño de la tesis.
+
+## Evidencia de Fase 2 (27/11/2026)
+
+La fuente definitiva indicada por el usuario está en SQL Server y se consultó
+con la configuración existente. El [informe de auditoría](./FASE2_DATOS_OBJETIVO.md)
+registra snapshots posteriores al desembolso, seguimiento incompleto y RUC nulos.
+El usuario aclaró que la fuente es sintética y su etiqueta corresponde a
+≥1 día de atraso en los 90 días posteriores al snapshot. Las 341 diferencias
+al compararla con el objetivo de 12 meses no son prueba de error de origen.
+En la ventana de 90 días hay 3.388 etiquetas 0 con eventos ≥1 observados en
+el historial; falta conciliar su construcción con el generador.
+D-01 y D-02 siguen abiertas: no se renombra `target_incumplimiento`, no se
+adopta el snapshot como originación ni se cambia la población de la tesis.
+El contrato definitivo requiere resolver esas brechas. D-04 también continúa
+abierta: el registro de modelos de BD está vacío y falta localizar evidencia
+externa de XGBoost v1.
+
+**D-06, resuelta el 27/11/2026:** el usuario confirmó conservar el objetivo
+de la tesis (≥30 días / 12 meses desde desembolso, en originación) y adaptar
+los datos sintéticos. No se cambia el estudio a seguimiento de 90 días. La
+adaptación requiere cobertura de resultados; entre los 70.840 créditos maduros
+por calendario, 456 tienen eventos ≥30 observados y 70.384 no pueden tratarse
+como negativos solo por ausencia de evidencia.
+
+**D-07, trazabilidad de fuentes, revisión parcial el 27/11/2026:** el CSV
+recibido en Descargas se preservó íntegro y se [revisó](./REVISION_PARAMETROS_FUENTES.md).
+Contiene 6 referencias declaradas oficiales, 3 reglas y 3 supuestos; se
+confirmaron dos anclas INEI, con límites de población. Las referencias SBS
+quedan pendientes de completar; las tasas de septiembre 2026 son posteriores
+al corte y requieren justificación. Las curvas 2020–2025 siguen siendo
+supuestos, no tasas históricas oficiales de Interbank. Los ZIP inspeccionados
+no contienen generador ejecutable; semilla 42 declarada, reproducibilidad no
+verificada. El prompt describe obligaciones del cliente y el contraste actual
+es por crédito; falta precisar el alcance de la etiqueta de origen.
+
+**D-08, reconstrucción candidata el 27/11/2026:** el usuario confirmó que no
+conserva el generador original. Se implementó un procedimiento independiente
+desde los cronogramas completos y los campos de pago, con [supuestos
+explícitos](./RECONSTRUCCION_DEFAULT12M.md). Genera 30.100 positivos y 40.740
+negativos candidatos; 29.160 créditos de horizonte incompleto quedan sin
+etiqueta. Los 456 positivos maduros del historial coinciden. La semántica de
+pagos aún requiere acreditación: `objetivo_default_12m_validado` y
+`uso_entrenamiento_habilitado` permanecen en `false`.

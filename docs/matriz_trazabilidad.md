@@ -18,8 +18,8 @@ Estados: **implementado** significa que existe código y prueba o ejecución; **
 | Cap. 4, §4.2, HU06 | Balanceo SMOTE-ENN solo en entrenamiento | [Sprint 2](../training/sprint2.py) y [pruebas](../test/test_sprint2.py) | Implementado en la base numérica; validación y test no se remuestrean. |
 | Cap. 3 y cap. 4, §4.2 | Comparación con regresión logística, Random Forest, LightGBM y CatBoost | No se identificó ejecutable de comparación; [estado actual](../README.md) | Pendiente. Los bosques auxiliares de selección no equivalen a modelos comparativos evaluados. |
 | Cap. 3 y objetivo OE2 | Explicabilidad global y local con SHAP y LIME | No se identificó componente de explicabilidad; [estado actual](../README.md) | Pendiente; requiere predictor entrenado y validado. |
-| Glosario, «Incumplimiento operativo del estudio» | `default_12m`: atraso ≥ 30 días en los 12 meses posteriores al desembolso | [Contrato de datos](../training/config/data_contract.yaml) | Definición documental alineada; construcción, madurez y disponibilidad histórica por confirmar con dataset definitivo. |
-| Cap. 1, §1.2.1 y cap. 3 | Scoring de solicitudes en originación, RUC 10 | [Contrato de datos](../training/config/data_contract.yaml) y [README](../README.md) | Alineación documental realizada; se debe verificar que las variables existían en la fecha de originación. |
+| Glosario, «Incumplimiento operativo del estudio» | `default_12m`: atraso ≥ 30 días en los 12 meses posteriores al desembolso | [Contrato de datos](../training/config/data_contract.yaml) y [auditoría de Fase 2](./FASE2_DATOS_OBJETIVO.md) | Usuario confirmó conservar este objetivo y adaptar la fuente sintética, cuya etiqueta es ≥1 día / 90 días desde snapshot. Reconstrucción de 12 meses y cobertura pendientes; las 341 diferencias entre objetivos no prueban errores de origen. |
+| Cap. 1, §1.2.1 y cap. 3 | Scoring de solicitudes en originación, RUC 10 | [Informe de Fase 2](./FASE2_DATOS_OBJETIVO.md) | No validado: snapshots 120–720 días después del desembolso, RUC nulos y ausencia de fecha de solicitud; falta acreditar disponibilidad en originación. |
 | Cap. 4, §4.2, DoD del sprint | Código, configuración, semillas, pruebas y evidencias reproducibles | [Línea base](./LINEA_BASE_FASE1.md) y [bitácora](../BITACORA_DESARROLLO.md) | Parcial: 78 pruebas aprobadas con datos sintéticos; no acredita HU07 ni métricas de éxito. |
 
 ## Cuestiones que pasan a las fases siguientes
@@ -30,3 +30,18 @@ Estados: **implementado** significa que existe código y prueba o ejecución; **
 4. Después de validar `default_12m` como primera actividad de la Fase 2, localizar, si existe fuera de este checkout, el código y las evidencias de las pruebas iniciales de XGBoost descritas en el cap. 4, §4.2. Mientras no se integren y verifiquen, HU07 permanece pendiente en el repositorio.
 
 **Aclaración resuelta el 14/11/2026:** el usuario confirmó que la métrica prevista es KS y que “K2” fue un error al escribir. No se añadirá una técnica de selección K2.
+
+**Aclaración y decisión del 27/11/2026:** la BD es sintética; se mantiene el
+objetivo de 12 meses de la tesis y se adaptarán los datos. El contraste literal
+de la regla de 90 días encontró 3.388 etiquetas 0 con mora ≥1 observada en esa
+ventana; requiere conciliar el generador y el alcance cliente/crédito. El
+[CSV de parámetros fue recibido y revisado](./REVISION_PARAMETROS_FUENTES.md),
+con citas verificadas parcialmente. Los ZIP no contienen código generador.
+Las curvas 2020–2025 son supuestos calibrados con
+referencias SBS y no se citarán como tasas históricas oficiales de Interbank.
+
+**Adaptación candidata del 27/11/2026:** ante la ausencia confirmada del
+generador original, la [reconstrucción desde cuotas](./RECONSTRUCCION_DEFAULT12M.md)
+produce 70.840 etiquetas candidatas y 29.160 nulas por horizonte incompleto.
+Condicionada a supuestos de pagos pendientes de acreditar; no cierra la
+validación de `default_12m` ni habilita entrenamiento. Suite actual: 109 pruebas.

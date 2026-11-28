@@ -14,6 +14,7 @@ investigación.
 |---|---|
 | Sprint 1 | Ingesta de CSV, validación, seudonimización, análisis exploratorio y preprocesamiento. |
 | Conexión SQL Server | Configuración externa, clase de conexión y comprobación de lectura con `SELECT 1`. |
+| Fase 2: datos y objetivo | Auditoría agregada de SQL Server ejecutada; etiqueta y contrato definitivo pendientes de validación. |
 | HU04: Boruta | Selección inicial implementada con `BorutaPy` y Random Forest. |
 | HU05: RFECV | Refinamiento del subconjunto con validación agrupada por cliente. |
 | HU06: SMOTE-ENN | Remuestreo aplicado únicamente al entrenamiento; validación y test conservan sus filas. |
@@ -27,6 +28,13 @@ disponibles en originación, el entrenamiento y evaluación de XGBoost y el
 servicio de inferencia. No se dispone todavía de un modelo validado para
 evaluar solicitudes reales. La tesis contempla AUC-ROC, Recall, F1-score, KS
 y Brier Score; ninguna de estas métricas finales se calcula en la demo actual.
+
+La BD indicada como fuente también es **sintética**: su etiqueta
+`target_incumplimiento` representa ≥1 día de atraso en los 90 días posteriores
+al snapshot. El usuario confirmó conservar `default_12m` en la tesis y adaptar
+los datos; ambas etiquetas permanecen diferenciadas. Las tasas 2020–2025 del
+sintético son supuestos calibrados con referencias SBS, **no tasas históricas
+oficiales de Interbank**. Véase el [informe de Fase 2](docs/FASE2_DATOS_OBJETIVO.md).
 
 ## Instalación
 
@@ -105,11 +113,15 @@ controles para que el remuestreo no altere validación ni test.
 ## Documentación
 
 - [Plan estratégico y fases pendientes](PLAN_ESTRATEGICO_DESARROLLO.md).
+- [Fase 2: auditoría de la BD, objetivo y contrato pendiente](docs/FASE2_DATOS_OBJETIVO.md).
+- [Revisión del archivo de parámetros, fuentes y supuestos](docs/REVISION_PARAMETROS_FUENTES.md).
+- [Reconstrucción candidata de `default_12m` desde los CSV conservados](docs/RECONSTRUCCION_DEFAULT12M.md).
 - [Matriz de trazabilidad entre tesis y repositorio](docs/matriz_trazabilidad.md).
 - [Decisiones metodológicas y cuestiones abiertas](docs/decisiones_metodologicas.md).
 - [Línea base verificada de la Fase 1](docs/LINEA_BASE_FASE1.md).
 - [Bitácora de desarrollo](BITACORA_DESARROLLO.md).
 - [Sprint 1 y trazabilidad de historias](README_SPRINT1.md).
+- [Sprint 2: cambios, ejecución, evidencias y pendientes](README_SPRINT2.md).
 - [Guía de ejecución del Sprint 1](docs/guia_run_sprint1.md).
 - [Configuración y comprobación de SQL Server](docs/conexion_bd.md).
 - [Sprint 2: implementación, evidencias y límites de HU04–HU06](docs/sprint2_hu04_hu06.md).

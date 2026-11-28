@@ -47,6 +47,22 @@ Las fases 0 (alineación documental) y 1 (línea base técnica) están completad
 
 **Objetivo:** asegurar que el flujo use una etiqueta coherente con la tesis.
 
+**Estado al 27/11/2026:** iniciada. El usuario confirmó que la BD es sintética,
+con objetivo ≥1 día / 90 días desde snapshot, y decidió **conservar ≥30 días /
+12 meses desde desembolso en la tesis y adaptar los datos**. Las 341 diferencias
+del contraste con 12 meses no demuestran errores de la etiqueta de 90 días.
+El contraste dentro de su propia ventana detectó 3.388 discrepancias con
+historial que requieren conciliación. Hay 70.840 créditos con horizonte de
+12 meses transcurrido al corte; el seguimiento completo sigue sin acreditarse.
+`target_incumplimiento` no se adopta como `default_12m`.
+El [informe de Fase 2](./docs/FASE2_DATOS_OBJETIVO.md) registra consultas
+reproducibles, resultados, contrato propuesto y condiciones para cerrar la
+fase. La fase permanece pendiente de validación; no se adelanta modelamiento.
+El usuario no conserva el generador original; se implementó una
+[reconstrucción candidata desde cuotas](./docs/RECONSTRUCCION_DEFAULT12M.md)
+con 70.840 etiquetas candidatas y 29.160 nulas. Sus supuestos de pagos aún
+deben validarse; no se habilita entrenamiento.
+
 Actividades, en orden:
 
 1. **Primero:** validar `default_12m` con el dataset definitivo: comprobar que la etiqueta corresponde a un atraso de al menos 30 días durante los 12 meses posteriores al desembolso y que cada observación tiene el horizonte completo.
@@ -145,5 +161,16 @@ Antes de pasar a la siguiente etapa, cada cambio deberá cumplir:
 
 ## Próxima solicitud recomendada
 
-La siguiente acción recomendada es iniciar la Fase 2 por la validación de `default_12m` con el dataset definitivo. Después se revisará la evidencia de XGBoost v1 mencionada en la tesis, antes de continuar con las demás actividades. La métrica confirmada es KS.
+La siguiente acción es validar los supuestos de pagos y la cobertura de la
+reconstrucción candidata de `default_12m`, completar las variables de
+originación y acreditar población simulada. El usuario no conserva el
+generador original. Resolver también las discrepancias de la etiqueta de
+origen según el informe de Fase 2. La regla declarada
+de `target_incumplimiento` ya se conoce: ≥1 día / 90 días desde snapshot;
+corresponde a otro objetivo.
+El CSV de parámetros ya fue recibido, preservado y [revisado](./docs/REVISION_PARAMETROS_FUENTES.md);
+la verificación de citas sigue parcial. Los ZIP locales contienen los datos,
+pero no el código generador.
+Después se completará la revisión de evidencia de XGBoost v1. La métrica
+confirmada es KS.
 

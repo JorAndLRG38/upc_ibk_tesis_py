@@ -30,6 +30,7 @@ entorno de desarrollo. No forman parte del código fuente ni de la publicación.
 | `.gitignore` | Excluye secretos, datos, resultados, caches, artefactos y archivos temporales generados. |
 | `README.md` | Presenta el objetivo, estado, instalación, ejecución, demo Colab, pruebas y documentación. |
 | `README_SPRINT1.md` | Trazabilidad del Sprint 1, historias, comandos de ejecución y criterios de calidad. |
+| `README_SPRINT2.md` | Resumen de HU04–HU06 y avances de Fase 2: cambios, comandos, evidencias, etiquetas candidatas y pendientes. |
 | `PLAN_ESTRATEGICO_DESARROLLO.md` | Ruta de fases pendientes; las fases 0 y 1 ya están documentadas como completadas. |
 | `BITACORA_DESARROLLO.md` | Historial breve de solicitudes, fechas, resultados y archivos modificados. |
 | `pytest.ini` | Configuración mínima de descubrimiento y ejecución de pytest. |
@@ -66,6 +67,10 @@ entorno de desarrollo. No forman parte del código fuente ni de la publicación.
 | `estructura_proyecto.md` | Este inventario de carpetas y archivos. |
 | `guia_run_sprint1.md` | Explicación detallada del flujo de Sprint 1, entradas, salidas y errores frecuentes. |
 | `LINEA_BASE_FASE1.md` | Evidencia de las pruebas y ejecuciones sintéticas de la línea base. |
+| `FASE2_DATOS_OBJETIVO.md` | Auditoría agregada de SQL Server, brechas del objetivo, contrato propuesto y condiciones de cierre. |
+| `REVISION_PARAMETROS_FUENTES.md` | Revisión del CSV recibido, contraste de fuentes primarias y limitaciones para adaptar el sintético. |
+| `RECONSTRUCCION_DEFAULT12M.md` | Regla, supuestos, resultados y límites de la reconstrucción candidata desde cuotas; no habilita entrenamiento. |
+| `fuentes/parametros_y_fuentes_original.csv` | Copia íntegra del CSV de parámetros recibido; las categorías oficiales son declaraciones de la fuente. |
 | `matriz_trazabilidad.md` | Relación de objetivos, historias y capítulos de tesis con evidencia y brechas del repositorio. |
 | `sprint2_hu04_hu06.md` | Diseño, ejecución, evidencias y límites de HU04 (Boruta), HU05 (RFECV) y HU06 (SMOTE-ENN). |
 
@@ -88,6 +93,8 @@ entorno de desarrollo. No forman parte del código fuente ni de la publicación.
 |---|---|
 | `build_colab_demo.py` | Empaqueta la lista explícita de fuentes necesarias, genera el script autónomo y reconstruye el notebook Colab. Añade un `scripts/__init__.py` temporal dentro del bundle para sus imports; no existe como archivo fuente del repositorio. |
 | `check_db_connection.py` | CLI para validar configuración y conectividad a SQL Server; devuelve estado y código de salida. |
+| `audit_phase2_database.py` | Consultas SELECT fijas sobre `dbo`; genera metadatos y agregados para auditar objetivo, cobertura, población e integridad, sin exportar filas individuales. |
+| `reconstruct_default12m.py` | CLI que lee créditos/cuotas de ZIP o carpeta y persiste candidatos seudonimizados, reporte y manifiesto; no escribe en SQL Server. |
 | `demo_colab.py` | Orquesta la demo sintética, ejecuta Sprint 2 y prepara resultados descargables. |
 | `generate_synthetic_dataset.py` | Genera el CSV sintético controlado usado por pruebas, notebooks y demostraciones. |
 
@@ -98,6 +105,8 @@ entorno de desarrollo. No forman parte del código fuente ni de la publicación.
 | `conftest.py` | Fixtures y configuración común: contrato, datos sintéticos y rutas de prueba. |
 | `test_colab_demo.py` | Verifica el bundle Colab, sus hashes, fuentes, notebook limpio y comportamiento aislado. |
 | `test_database_connection.py` | Prueba configuración, conexión, errores sanitizados, cierre y CLI usando dobles; no requiere SQL Server real. |
+| `test_phase2_database_audit.py` | Verifica discrepancias de etiqueta, ausencia de validación automática, liberación de recursos y fallos sin reporte de éxito. |
+| `test_default12m_labeling.py` | Fronteras del objetivo, horizonte, pagos parciales, calidad de cronogramas, lectura ZIP y persistencia de candidatos. |
 | `test_hu01_ingestion.py` | Cubre ingesta, contrato, validación de esquema, PII y manifest de integridad. |
 | `test_hu02_eda.py` | Cubre estadísticas, faltantes, atípicos, consistencia y reportes EDA. |
 | `test_hu03_preprocessing.py` | Cubre limpieza, imputación, codificación, preparación y reproducibilidad. |
@@ -111,6 +120,7 @@ entorno de desarrollo. No forman parte del código fuente ni de la publicación.
 | `common.py` | Contratos de datos, logging, timestamps, lectura de YAML y utilidades compartidas. |
 | `eda.py` | Cálculo y persistencia de estadísticas, faltantes, atípicos, correlaciones y gráficos EDA. |
 | `ingestion.py` | Lectura del CSV, validación contra contrato, detección de PII, seudonimización y registro de ingesta. |
+| `labeling.py` | Reconstruye `default_12m_candidato` desde vencimientos y pagos bajo supuestos pendientes de validación. |
 | `preprocessing.py` | Limpieza, imputación, codificación, escalado, particionado y persistencia del preparador. |
 | `run_sprint1.py` | CLI que encadena ingesta, EDA y preparación del Sprint 1. |
 | `run_sprint2.py` | Orquesta la demo/experimento de Sprint 2 y persiste reportes, particiones y manifestes. |
