@@ -110,7 +110,7 @@ def persist_result(result: Sprint2Result, destination: Path) -> dict[str, str]:
     selected = ', '.join(result.processor.selected_features_)
     md = f'''# HU04-HU06: resultado de laboratorio
 
-**Base experimental. No es validacion del atraso en 90 dias.**
+**Base experimental. No es validacion del objetivo de 30 dias de atraso en 12 meses.**
 
 Origen declarado: {result.report.get('origen', 'entrada numerica de prueba')}.
 Objetivo: {result.report['objetivo_columna']}.
@@ -129,7 +129,7 @@ Cada fold externo vuelve a ajustar Boruta, RFECV, imputacion, escala y remuestre
 No se reutiliza el preprocesador del Sprint 1 para la validacion interna.
 
 El archivo preparacion_sprint2.joblib es un preparador, no un predictor de clientes.
-La conexion SQL, el dataset con snapshots y etiqueta de 90 dias, el entrenamiento
+La conexion SQL, la etiqueta validada de 30 dias de atraso en 12 meses, el entrenamiento
 XGBoost y la validacion temporal permanecen fuera de esta ejecucion.
 '''
     (destination / 'LEER_RESULTADOS.md').write_text(md, encoding='utf-8')
@@ -154,7 +154,7 @@ def run_demo(source: str | Path, config: Sprint2Config, output_root: str | Path)
         result.report.update(
             origen='CSV_SINTETICO_DE_LABORATORIO_DECLARADO_CON_DEMO',
             objetivo_descripcion=contract.raw['objetivo']['descripcion'],
-            objetivo_tesis_90_dias_validado=False,
+            objetivo_default_12m_validado=False,
             fuente_sha256=ingested.report['sha256_fuente'],
             contrato_version=contract.raw['dataset']['version_contrato'], limpieza=cleaning,
             configuracion_sha256=hashlib.sha256(json.dumps(asdict(config), sort_keys=True).encode()).hexdigest(),
@@ -171,7 +171,7 @@ def run_demo(source: str | Path, config: Sprint2Config, output_root: str | Path)
             'rfecv_seleccionadas': result.processor.selected_features_,
             'clases_entrenamiento': result.processor.report_['hu06'],
             'filas_test_sin_remuestreo': len(result.test),
-            'objetivo_tesis_90_dias_validado': False}
+            'objetivo_default_12m_validado': False}
 
 
 def main(argv=None) -> int:

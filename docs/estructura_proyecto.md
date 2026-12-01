@@ -70,6 +70,7 @@ entorno de desarrollo. No forman parte del código fuente ni de la publicación.
 | `FASE2_DATOS_OBJETIVO.md` | Auditoría agregada de SQL Server, brechas del objetivo, contrato propuesto y condiciones de cierre. |
 | `REVISION_PARAMETROS_FUENTES.md` | Revisión del CSV recibido, contraste de fuentes primarias y limitaciones para adaptar el sintético. |
 | `RECONSTRUCCION_DEFAULT12M.md` | Regla, supuestos, resultados y límites de la reconstrucción candidata desde cuotas; no habilita entrenamiento. |
+| `CIERRE_SPRINT2_2026-11-30.md` | Correcciones v2 según consolidado, contraste físico, retirada de candidatos anteriores, pruebas, cobertura y bloqueos medidos. |
 | `fuentes/parametros_y_fuentes_original.csv` | Copia íntegra del CSV de parámetros recibido; las categorías oficiales son declaraciones de la fuente. |
 | `matriz_trazabilidad.md` | Relación de objetivos, historias y capítulos de tesis con evidencia y brechas del repositorio. |
 | `sprint2_hu04_hu06.md` | Diseño, ejecución, evidencias y límites de HU04 (Boruta), HU05 (RFECV) y HU06 (SMOTE-ENN). |
@@ -127,6 +128,7 @@ entorno de desarrollo. No forman parte del código fuente ni de la publicación.
 | `security.py` | Detección de PII, seudonimización, hashes y manifestes de integridad. |
 | `sprint2.py` | Implementa selección Boruta/RFECV y remuestreo SMOTE-ENN dentro de validación agrupada. |
 | `config/data_contract.yaml` | Contrato de columnas, tipos, rangos, objetivo y campos sensibles de entrada. |
+| `config/contrato_metodologico_v2.yaml` | Definición vigente de pagos y etiqueta, mapeo de predictores y evidencias pendientes; no habilita entrenamiento. |
 | `config/sprint2.yaml` | Parámetros de Boruta, RFECV, SMOTE-ENN, folds y semillas del Sprint 2. |
 
 ## Salidas locales no versionadas

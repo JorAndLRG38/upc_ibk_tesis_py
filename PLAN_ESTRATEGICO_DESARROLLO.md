@@ -1,5 +1,7 @@
 # Plan estratégico incremental del proyecto
 
+> **Actualización 30/11/2026:** las aclaraciones de negocio sustituyen la interpretación de pagos y la procedencia anteriores. Los conteos candidatos v1 quedan retirados como evidencia vigente. Consultar el [informe de cierre](docs/CIERRE_SPRINT2_2026-11-30.md); el Sprint 2 no tiene aceptación integral.
+
 ## Propósito
 
 Este documento establece una ruta de trabajo gradual para desarrollar y documentar el proyecto de tesis. Cada cambio se solicitará y validará por separado. El objetivo es mantener trazabilidad entre el planteamiento de la tesis, los datos, la selección de variables, el entrenamiento y la evaluación final.

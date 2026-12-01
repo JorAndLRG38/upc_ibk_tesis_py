@@ -1,5 +1,7 @@
 # Matriz de trazabilidad entre tesis y repositorio
 
+> **Actualización 30/11/2026:** las aclaraciones de negocio sustituyen la interpretación de pagos y la procedencia anteriores. Los conteos candidatos v1 quedan retirados como evidencia vigente. Consultar el [informe de cierre](CIERRE_SPRINT2_2026-11-30.md); el Sprint 2 no tiene aceptación integral.
+
 ## Alcance y fuente
 
 Esta matriz confronta el documento de tesis **Modelo predictivo basado en XGBoost para la identificación temprana del riesgo de incumplimiento en créditos otorgados a microempresas unipersonales** (versión proporcionada el 14/11/2026) con el estado verificable del repositorio. La tesis no se incorpora al repositorio. Los números de capítulo, sección, OE y HU remiten a ese documento; los enlaces apuntan a evidencia versionada. Una descripción en la tesis de trabajo *planificado* o *desarrollado* no acredita por sí sola que exista el ejecutable en este checkout.

@@ -1,5 +1,7 @@
 # Identificación temprana del riesgo de atraso — UPC
 
+> **Actualización 30/11/2026:** las aclaraciones de negocio sustituyen la interpretación de pagos y la procedencia anteriores. Los conteos candidatos v1 quedan retirados como evidencia vigente. Consultar el [informe de cierre](docs/CIERRE_SPRINT2_2026-11-30.md); el Sprint 2 no tiene aceptación integral.
+
 Proyecto de tesis en desarrollo para estimar, **en la originación de una
 solicitud de crédito**, el riesgo de incumplimiento de microempresas
 unipersonales (RUC 10). La definición operativa documentada de `default_12m`
@@ -29,12 +31,19 @@ servicio de inferencia. No se dispone todavía de un modelo validado para
 evaluar solicitudes reales. La tesis contempla AUC-ROC, Recall, F1-score, KS
 y Brier Score; ninguna de estas métricas finales se calcula en la demo actual.
 
-La BD indicada como fuente también es **sintética**: su etiqueta
-`target_incumplimiento` representa ≥1 día de atraso en los 90 días posteriores
-al snapshot. El usuario confirmó conservar `default_12m` en la tesis y adaptar
-los datos; ambas etiquetas permanecen diferenciadas. Las tasas 2020–2025 del
-sintético son supuestos calibrados con referencias SBS, **no tasas históricas
-oficiales de Interbank**. Véase el [informe de Fase 2](docs/FASE2_DATOS_OBJETIVO.md).
+La nueva versión solicitada se trabajará con **datos completamente
+sintéticos**, sin obtener ni utilizar información confidencial de clientes.
+Solicitar su generación no implica que ya estén recibidos, cargados o
+validados. La BD y el ZIP históricos conservan una etiqueta de un día de
+atraso en 90 días, que no equivale al objetivo vigente de 12 meses.
+
+El contraste actual encontró cuotas parciales incompatibles con el flujo y
+falta de evidencia de ejecución de cobros. Los candidatos anteriores se
+retiraron como evidencia vigente. `fecha_pago` en `cuota` representa
+vencimiento; la rutina v2 requiere evidencia explícita del cargo y cobertura
+para asignar candidatos. Las tasas 2020–2025 del diseño anterior son
+supuestos, no tasas históricas oficiales de Interbank. Véase el
+[informe vigente](docs/CIERRE_SPRINT2_2026-11-30.md).
 
 ## Instalación
 
@@ -50,12 +59,15 @@ git clone https://github.com/JorAndLRG38/upc_ibk_tesis_py.git
 cd upc_ibk_tesis_py
 python -m venv .venv
 & .\.venv\Scripts\python.exe -m pip install -r requirements-sprint2.txt -r requirements-database.txt
-Copy-Item .env.example .env
+if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
 ```
 
 Configura `.env` con los valores de tu entorno según la
 [guía de conexión](docs/conexion_bd.md). Este archivo es local y está excluido
 de Git; `.env.example` contiene únicamente valores de referencia.
+El comando anterior conserva un `.env` que ya exista. Ejecuta los comandos
+siguientes desde la raíz del repositorio; no requieren activar el entorno
+porque utilizan directamente su intérprete.
 
 ## Comprobar la conexión a SQL Server
 
@@ -66,6 +78,7 @@ de Git; `.env.example` contiene únicamente valores de referencia.
 Con una configuración válida y un servidor accesible, el resultado esperado
 es `{"status":"OK","database":"connected"}`. Esta comprobación ejecuta
 `SELECT 1`: no extrae tablas para entrenamiento ni modifica la base de datos.
+Este comando muestra JSON en consola; no guarda un reporte automáticamente.
 
 ## Ejecutar la demostración
 
@@ -75,7 +88,7 @@ la clave utilizada con información autorizada debe mantenerse privada y
 estable para conservar los mismos seudónimos.
 
 ```powershell
-& .\.venv\Scripts\python.exe scripts/generate_synthetic_dataset.py --n 5000 --seed 42 --out data/source/solicitudes_demo.csv
+& .\.venv\Scripts\python.exe -m scripts.generate_synthetic_dataset --n 5000 --seed 42 --out data/source/solicitudes_demo.csv
 $env:RISK_PSEUDO_SALT = 'solo-prueba-local-datos-sinteticos'
 
 # Sprint 1: ingesta, análisis exploratorio y preparación.
@@ -91,6 +104,103 @@ selección de variables, conteos de clases, particiones transformadas,
 preparador serializado y manifiestos de integridad. Ese preparador **no es
 un clasificador XGBoost**. Los datos, logs y artefactos generados se mantienen
 fuera de Git.
+
+El generador anterior crea exclusivamente el CSV plano de la demo; no genera
+el dataset relacional de 100.000 créditos solicitado ni completa las tablas
+vacías de SQL Server. Sprint 1 no es un prerrequisito de ejecución de Sprint 2:
+ambos leen el CSV de origen y Sprint 2 realiza sus propias particiones.
+
+Para elegir otro destino de Sprint 2:
+
+```powershell
+& .\.venv\Scripts\python.exe -m training.run_sprint2 --demo `
+  --source .\data\source\solicitudes_demo.csv `
+  --config .\training\config\sprint2.yaml `
+  --output-root .\artifacts\sprint2
+```
+
+## Auditar la base de datos
+
+Con `.env` configurado:
+
+```powershell
+& .\.venv\Scripts\python.exe -m scripts.audit_phase2_database `
+  --output-root .\reports\fase2
+```
+
+Ejecuta consultas `SELECT` sobre el esquema fijo `dbo` y registra metadatos,
+conteos y controles de calidad. Usa por defecto la copia de parámetros en
+`docs/fuentes/parametros_y_fuentes_original.csv`; permite seleccionar otra
+mediante `--parameters-file`. El estado técnico `OK` no acredita aceptación
+de etiquetas ni disponibilidad de datos para entrenamiento.
+
+Los SQL en `database/sql/` son referencias de estructura y carga de correos;
+no se ejecutan desde estos comandos ni generan los cobros y finanzas faltantes.
+La recepción y carga de la nueva versión sintética requerirán comprobar su
+esquema y consistencia antes de integrarla al entrenamiento.
+
+## Reconstruir candidatos desde CSV o ZIP
+
+Este procedimiento no requiere conexión a SQL Server. Sustituye la ruta del
+ZIP por la del archivo que conserves y utiliza el corte documentado para esa
+versión. El corte del ejemplo corresponde al dataset histórico.
+
+```powershell
+$env:RISK_PSEUDO_SALT = 'solo-reconstruccion-local-sintetica'
+& .\.venv\Scripts\python.exe -m scripts.reconstruct_default12m `
+  --source-zip C:\ruta\dataset_crediticio_sintetico_100k.zip `
+  --cutoff 2026-08-31 `
+  --output-root .\data\derived\fase2
+```
+
+Alternativa con una carpeta extraída:
+
+```powershell
+& .\.venv\Scripts\python.exe -m scripts.reconstruct_default12m `
+  --source-dir C:\ruta\dataset_crediticio_sintetico_100k `
+  --cutoff 2026-08-31
+```
+
+La carpeta o el ZIP deben contener `credito.csv` y `cuota.csv` en su raíz.
+`--source-dir` y `--source-zip` son excluyentes. La versión actual lee evidencia
+de cobro de las columnas `fecha_ejecucion_cargo` y
+`cargo_no_ejecutado_confirmado` de `cuota.csv`; para candidatos negativos
+requiere además `cobertura_completa` y `fecha_fin_observacion` en `credito.csv`.
+Estos campos deben provenir de evidencia o de la simulación documentada.
+El comando aún no une automáticamente `pago_cuota.csv` ni acepta cualquier
+estructura relacional sin adaptación.
+
+El ZIP histórico puede ejecutarse para diagnóstico, pero con la regla v2
+sus 100.000 créditos quedan sin etiqueta acreditable. Un código de salida 0
+indica que terminó el proceso, no que existan etiquetas aceptadas. Los
+parciales se derivan a revisión y las salidas conservan
+`uso_entrenamiento_habilitado = false`.
+
+## Reportes generados
+
+**Sí: las ejecuciones exitosas de los pipelines, la auditoría y la
+reconstrucción guardan reportes en disco.** No generan todavía un informe de
+desempeño XGBoost ni métricas predictivas finales.
+
+| Ejecución | Reporte o salida | Ubicación predeterminada |
+|---|---|---|
+| Generador de demo | CSV y resumen en consola; sin reporte JSON propio | `data/source/solicitudes_demo.csv` con el comando mostrado |
+| Comprobación SQL | JSON en consola; sin archivo automático | Salida del comando `--json` |
+| Sprint 1: EDA | `eda_summary.json`, tablas CSV y figuras | `reports/eda/` |
+| Sprint 1: preparación | `preparation_report.json`, diccionario y datos preparados | `data/prepared/` |
+| Sprint 1: resumen general | JSON en consola y registro JSONL | `logs/pipeline_log.jsonl` |
+| Sprint 2 | `reporte_sprint2.json`, `LEER_RESULTADOS.md`, selección, balance y manifiestos | `artifacts/sprint2/<fechaUTC>_<id>/` |
+| Auditoría de BD | `auditoria_bd.json` | `reports/fase2/<fechaUTC>_<id>/` |
+| Reconstrucción v2 | `reconstruccion.json`, candidatos Parquet y manifiesto | `data/derived/fase2/<fechaUTC>_<id>/` |
+| Pruebas con el comando de cobertura siguiente | `resultados.xml` y `cobertura.json` | `reports/tests/` |
+
+Sprint 2 imprime `directorio`, la auditoría imprime `reporte` y la
+reconstrucción imprime `directorio` para localizar las salidas. Sus carpetas
+por ejecución conservan resultados anteriores. Sprint 1 reutiliza los
+destinos fijos de EDA/preparación y puede reemplazar esos archivos; los logs
+JSONL acumulan registros. Los reportes y datos generados están excluidos de
+Git. Ante un error, comprobar el código de salida y no interpretar una
+salida parcial o un reporte antiguo como una ejecución correcta.
 
 ## Pruebas
 
@@ -110,9 +220,32 @@ credenciales de una base bancaria. Incluyen validación de datos,
 seudonimización, configuración de conexión, selección de variables y
 controles para que el remuestreo no altere validación ni test.
 
+Para guardar también un reporte de pruebas y cobertura:
+
+```powershell
+& .\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider `
+  --junitxml=reports/tests/resultados.xml `
+  --cov=training --cov-report=term-missing `
+  --cov-report=json:reports/tests/cobertura.json --cov-fail-under=70
+```
+
+El mínimo del 70 % se aplica aquí al paquete `training`, no a toda la
+aplicación. Las pruebas no acreditan por sí solas la validez metodológica del
+dataset. Los argumentos de los comandos se contrastaron con sus CLI y se
+verificó la generación de reportes mediante ejecuciones aisladas.
+
+Verificación ejecutada el **30/11/2026**: seis comandos operativos finalizaron
+con código 0; los reportes esperados se comprobaron en disco. La suite aprobó
+**111 pruebas**, con **89,80 % de cobertura de `training`**. La evidencia local
+de los comandos está en
+`reports/verificacion_comandos/20261201T015005Z/resumen_verificacion.json`;
+el nombre de la carpeta utiliza UTC. Estas ejecuciones comprobaron el flujo
+actual con datos de laboratorio e históricos, no la nueva versión solicitada.
+
 ## Documentación
 
 - [Plan estratégico y fases pendientes](PLAN_ESTRATEGICO_DESARROLLO.md).
+- [Revisión vigente de cierre del Sprint 2](docs/CIERRE_SPRINT2_2026-11-30.md).
 - [Fase 2: auditoría de la BD, objetivo y contrato pendiente](docs/FASE2_DATOS_OBJETIVO.md).
 - [Revisión del archivo de parámetros, fuentes y supuestos](docs/REVISION_PARAMETROS_FUENTES.md).
 - [Reconstrucción candidata de `default_12m` desde los CSV conservados](docs/RECONSTRUCCION_DEFAULT12M.md).

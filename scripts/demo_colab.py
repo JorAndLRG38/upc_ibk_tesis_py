@@ -100,7 +100,7 @@ def execute_demo(rows: int = 5000, seed: int = 42,
             'clases_despues': final['hu06']['despues'],
             'duracion_segundos': round(time.perf_counter() - started, 2),
             'objetivo': report['objetivo_columna'],
-            'objetivo_tesis_90_dias_validado': False,
+            'objetivo_default_12m_validado': False,
             'conexion_bd_validada': False,
             'predictor_entrenado': False,
             'directorio': str(destination),
@@ -120,8 +120,8 @@ def execute_demo(rows: int = 5000, seed: int = 42,
 
 Esta prueba no consulta SQL Server, no comprueba Tailscale y no entrena XGBoost.
 El objetivo heredado default_12m representa una etiqueta simulada de atraso de al menos
-30 días en 12 meses. Todavía falta construir snapshots y la etiqueta de al menos un día
-de atraso en los siguientes 90 días, integrar la BD, entrenar y evaluar el modelo final.
+30 días en 12 meses. Todavía falta acreditar cobros efectivos y cobertura de ese
+horizonte, integrar la BD, entrenar y evaluar el modelo final.
 No se generan probabilidades para clientes ni métricas de desempeño bancario.
 ''', encoding='utf-8')
         shutil.make_archive(str(workspace / 'resultados_demo'), 'zip', root_dir=destination)

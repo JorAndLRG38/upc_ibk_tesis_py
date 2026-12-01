@@ -27,12 +27,12 @@ DEFAULT_PARAMETERS = Path(__file__).resolve().parents[1] / "docs/fuentes/paramet
 
 SOURCE_DECLARATION = {
     "procedencia": "Descripción del dataset proporcionada por el usuario el 27/11/2026",
-    "naturaleza": "SINTETICA",
+    "naturaleza": "AMPLIACION_SINTETICA_CON_BASE_REAL_DECLARADA",
     "corte_operacional": "2026-08-31",
     "semilla_declarada": 42,
     "creditos_declarados": 100000,
     "maximo_creditos_por_cliente_declarado": 3,
-    "datos_personales": "Ficticios; no contrastados con registros reales",
+    "datos_personales": "Descripción inicial ficticia sustituida por origen declarado de unos 2000 registros reales; mezcla y procedencia pendientes de verificar",
     "objetivo_columna": "target_incumplimiento",
     "umbral_atraso_dias": 1,
     "horizonte_dias": 90,
@@ -62,6 +62,12 @@ STUDY_OBJECTIVE = {
 
 
 QUERIES = {
+    "semantica_pagos_v2": """SELECT COUNT_BIG(*) cuotas,
+        SUM(CASE WHEN fecha_pago=fecha_vencimiento THEN 1 ELSE 0 END) fecha_pago_igual_vencimiento,
+        SUM(CASE WHEN fecha_pago<>fecha_vencimiento THEN 1 ELSE 0 END) fechas_distintas,
+        SUM(CASE WHEN fecha_pago IS NULL THEN 1 ELSE 0 END) sin_fecha_pago,
+        SUM(CASE WHEN monto_pagado>0 AND monto_pagado<monto_programado THEN 1 ELSE 0 END) importes_parciales
+        FROM dbo.cuota""",
     "columnas": """SELECT TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME, DATA_TYPE, IS_NULLABLE
         FROM INFORMATION_SCHEMA.COLUMNS ORDER BY TABLE_SCHEMA,TABLE_NAME,ORDINAL_POSITION""",
     "creditos": """SELECT COUNT_BIG(*) filas, COUNT(DISTINCT id_cliente) clientes,

@@ -20,16 +20,18 @@ from training.security import pseudonymize_series, sha256_file, write_manifest
 
 
 def execute(source: Path, output_root: Path, cutoff: str) -> dict:
-    credit_cols = ["id_credito", "id_cliente", "numero_cuotas", "fecha_desembolso"]
+    credit_cols = ["id_credito", "id_cliente", "numero_cuotas", "fecha_desembolso",
+                   "cobertura_completa", "fecha_fin_observacion"]
     installment_cols = ["id_cuota", "id_credito", "numero_cuota", "fecha_vencimiento",
-                        "fecha_pago", "monto_programado", "monto_pagado"]
+                        "fecha_pago", "monto_programado", "monto_pagado",
+                        "fecha_ejecucion_cargo", "cargo_no_ejecutado_confirmado"]
     columns = {"credito.csv": credit_cols, "cuota.csv": installment_cols}
     data, hashes = {}, {}
     if source.is_file():
         with ZipFile(source) as archive:
             for name, usecols in columns.items():
                 with archive.open(name) as stream:
-                    data[name] = pd.read_csv(stream, usecols=usecols)
+                    data[name] = pd.read_csv(stream, usecols=lambda col: col in usecols)
                 digest = hashlib.sha256()
                 with archive.open(name) as stream:
                     for chunk in iter(lambda: stream.read(1024 * 1024), b""):
@@ -37,7 +39,7 @@ def execute(source: Path, output_root: Path, cutoff: str) -> dict:
                 hashes[name] = digest.hexdigest()
     else:
         for name, usecols in columns.items():
-            data[name] = pd.read_csv(source / name, usecols=usecols)
+            data[name] = pd.read_csv(source / name, usecols=lambda col: col in usecols)
             hashes[name] = sha256_file(source / name)
     credits, installments = data["credito.csv"], data["cuota.csv"]
     result, report = reconstruct_default12m(credits, installments, cutoff)

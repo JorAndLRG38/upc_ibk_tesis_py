@@ -1,5 +1,7 @@
 # Fase 2: datos y objetivo predictivo
 
+> **Actualización 30/11/2026:** las aclaraciones de negocio sustituyen la interpretación de pagos y la procedencia anteriores. Los conteos candidatos v1 quedan retirados como evidencia vigente. Consultar el [informe de cierre](CIERRE_SPRINT2_2026-11-30.md); el Sprint 2 no tiene aceptación integral.
+
 ## Estado al 27/11/2026
 
 **Fase iniciada; validación de `default_12m` no superada.** Se comprobó la

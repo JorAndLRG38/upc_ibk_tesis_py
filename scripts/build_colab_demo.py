@@ -145,8 +145,8 @@ generador del proyecto. Ejecuta el mismo pipeline, con tres folds externos y
 un test reservado por cliente. El tiempo depende de los recursos de la sesión.
 
 **Alcance:** aún utiliza `default_12m` (etiqueta simulada de atraso ≥30 días en
-12 meses). No valida el objetivo de atraso ≥1 día en los próximos 90 días en
-créditos vigentes. No entrena XGBoost ni produce probabilidades de clientes.
+12 meses). No valida la etiqueta desde cobros efectivos ni acredita cobertura
+del horizonte. No entrena XGBoost ni produce probabilidades de clientes.
 ''')
     md('''## 1. Preparar el script
 
@@ -256,12 +256,12 @@ else:
 > Hemos ejecutado una primera base funcional de Boruta, RFECV y SMOTE-ENN
 > con datos sintéticos. La selección y el remuestreo se ajustan en entrenamiento;
 > validación y test conservan sus filas. Seguimos desarrollando la integración
-> con la base de datos, el objetivo de atraso de un día en 90 días y el
+> con la base de datos, el objetivo de atraso de 30 días en doce meses y el
 > entrenamiento y evaluación de XGBoost. Esta ejecución demuestra el flujo
 > técnico; todavía no valida la capacidad de evaluar clientes reales.
 
-El alcance actual es el seguimiento de **créditos vigentes**. La evaluación
-de nuevas solicitudes queda como ampliación futura.
+El objetivo del estudio es evaluar riesgo en **originación**, por crédito
+otorgado. Esta demo no acredita datos disponibles en ese momento.
 
 Referencia de uso: [FAQ oficial de Google Colab](https://research.google.com/colaboratory/faq.html).
 ''')

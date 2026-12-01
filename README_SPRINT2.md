@@ -1,5 +1,14 @@
 # Sprint 2: selección de variables y revisión del objetivo predictivo
 
+> **Actualización 30/11/2026:** las aclaraciones de negocio sustituyen la interpretación de pagos y la procedencia anteriores. Los conteos candidatos v1 quedan retirados como evidencia vigente. Consultar el [informe de cierre](docs/CIERRE_SPRINT2_2026-11-30.md); el Sprint 2 no tiene aceptación integral.
+
+La regla **2.0.0** utiliza evidencia explícita de ejecución; rechaza la
+inferencia de cobros desde `fecha_pago` y deriva parciales a revisión manual.
+La reejecución de los 100.000 créditos deja todas las etiquetas sin asignar
+por evidencia insuficiente. Se aprobaron **111 pruebas** y se midió
+**89,80 % de cobertura de `training`**. El detalle que sigue del 27/11 queda
+como antecedente; sus 30.100/40.740 candidatos no son resultados vigentes.
+
 **Estado documentado al 27/11/2026, America/Lima.** Este README reúne la base
 experimental de HU04–HU06 y los cambios de Fase 2 realizados sobre datos,
 fuentes y reconstrucción de la etiqueta. Sprint 2 y Fase 2 pertenecen a dos

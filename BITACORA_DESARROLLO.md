@@ -14,6 +14,32 @@ La entrada debe ser breve, verificable y no debe reemplazar la documentación t�
 
 ## Historial de cambios
 
+### 2026-11-30 20:51 America/Lima
+
+- Autor: Codex.
+- Solicitud: confirmar primero si se generan reportes, actualizar README y validar los comandos de ejecución tras solicitar la nueva información sintética.
+- Resultado: README actualizado con estado vigente, instalación que preserva `.env`, comandos de demo, auditoría y reconstrucción, entradas esperadas y tabla de reportes. Se distingue generación solicitada de datos efectivamente recibidos/validados; comprobación SQL y generador solo muestran resumen en consola, mientras los pipelines generan reportes persistentes. Se explica que la reconstrucción no une automáticamente `pago_cuota.csv`.
+- Verificación: ayuda de siete CLI revisada; seis comandos operativos ejecutados satisfactoriamente en un directorio aislado, con comprobación de reportes. Suite de 111 pruebas aprobada; cobertura de `training` 89,80 %, con reportes JUnit XML y JSON generados. Sin modificaciones funcionales ni cargas SQL.
+- Archivos modificados: `README.md`, `BITACORA_DESARROLLO.md`. Evidencia local: `reports/verificacion_comandos/20261201T015005Z/`, `reports/tests/resultados.xml`, `reports/tests/cobertura.json`.
+
+### 2026-11-30 20:35 America/Lima
+
+- Autor: Codex.
+- Solicitud: revisar los dos SQL de `database/sql`, compararlos brevemente con la BD conectada y preparar por chat un prompt para generar datos sintéticos faltantes. El usuario indicó trabajar con datos sintéticos sin obtener información confidencial de la empresa.
+- Resultado: revisión estática, sin ejecutar los scripts; 18 tablas del DDL presentes y sin diferencias de nombres de columnas; nombres de restricciones declaradas encontrados, sin certificar equivalencia completa de sus definiciones. Script de correos contiene 71.413 filas y la tabla destino tiene igual conteo; no se afirma identidad de contenido. Conteos exactos confirmaron vacías `cliente_informacion_financiera`, `pago_cuota`, `lote_ingesta`, `modelo_entrenado` y `evaluacion_riesgo`. Las dos últimas son salidas futuras del modelo, no datos a inventar. Persisten 30.949 cuotas parciales y campos financieros/etiquetado/lote completamente nulos en la tabla analítica.
+- Entregable: comparación y prompt por chat para una nueva versión 100 % sintética, reproducible y coherente; sin usar registros reales ni copiar información confidencial, sin cargar datos ni modificar la BD.
+- Evidencia local: `reports/comparacion_sql/20261201T013519Z/comparacion.json`, con hashes de los SQL, metadatos y conteos agregados. Archivo modificado: esta bitácora. No se modificó código funcional ni se repitió la suite por esta revisión de solo lectura.
+
+### 2026-11-30 20:25 America/Lima
+
+- Autor: Codex.
+- Solicitud: revisar `CONSOLIDADO_TECNICO_RIESGO_UPC_2026-11-29.md` y aplicar los pendientes para culminar Sprint 2.
+- Resultado: aplicadas definiciones confirmadas de vencimiento frente a ejecución, cargos completos y ausencia de parciales. Regla 2.0.0 y contrato metodológico versionados; candidatos v1 retirados como evidencia vigente y conservados por hash. Corregidos mensajes de 90 días y regenerada demo Colab. Procedencia ampliada desde unos 2.000 registros reales registrada como declaración pendiente de trazabilidad. No se alteró el consolidado del usuario ni se editaron TB3/AP no disponibles.
+- Evidencia: consulta agregada SQL de solo lectura detectó 30.949 cuotas parciales, 212.107 fechas distintas y 0 cargos en `pago_cuota`. Reejecución: 100.000 etiquetas sin asignar por falta de evidencia; 29.160 con horizonte incompleto. No se habilitó entrenamiento ni se declaró HU07 cerrada. Cierre integral pendiente por condiciones de datos, no por pruebas fallidas.
+- Archivos: `training/labeling.py`, `scripts/reconstruct_default12m.py`, `scripts/audit_phase2_database.py`, `test/test_default12m_labeling.py`, `training/config/contrato_metodologico_v2.yaml`, `training/config/sprint2.yaml`, `training/run_sprint2.py`, `scripts/demo_colab.py`, `scripts/build_colab_demo.py`, `colab/demo_sprint2_colab.py`, `notebooks/demo_sprint2_colab.ipynb`, informe `docs/CIERRE_SPRINT2_2026-11-30.md`, README, plan, inventario, documentos de Fase 2 y esta bitácora.
+- Artefactos locales: `reports/cierre_sprint2/20261201T012044Z/`, `reports/cierre_sprint2/cobertura_training.json`, `data/derived/fase2/20261201T012243Z_38472913/`.
+- Verificación: 111 pruebas aprobadas; 89,80 % de cobertura del paquete `training` con umbral 70 %. Tras la última regeneración, 14 pruebas de Colab y auditoría aprobadas; cuatro advertencias existentes de `TargetEncoder`. Enlaces e integridad de artefactos históricos comprobados. Cambios locales, sin commit ni push en esta intervención.
+
 ### 2026-11-27 20:06 America/Lima
 
 - Autor: Codex.

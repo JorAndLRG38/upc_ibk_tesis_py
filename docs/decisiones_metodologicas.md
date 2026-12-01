@@ -1,5 +1,7 @@
 # Decisiones metodológicas y cuestiones abiertas
 
+> **Actualización 30/11/2026:** las aclaraciones de negocio sustituyen la interpretación de pagos y la procedencia anteriores. Los conteos candidatos v1 quedan retirados como evidencia vigente. Consultar el [informe de cierre](CIERRE_SPRINT2_2026-11-30.md); el Sprint 2 no tiene aceptación integral.
+
 ## Fuente y criterio de estado
 
 La referencia es la tesis **Modelo predictivo basado en XGBoost para la identificación temprana del riesgo de incumplimiento en créditos otorgados a microempresas unipersonales**, proporcionada el 14/11/2026. Esta página distingue lo **documentado en la tesis**, lo **implementado en el repositorio** y lo **pendiente de validación**. No sustituye la confirmación del asesor ni del responsable del dataset definitivo.

@@ -1,0 +1,166 @@
+version: 2.0.0
+estado: DEFINIDO_PENDIENTE_ACEPTACION_DATOS
+fuente_decisiones: CONSOLIDADO_TECNICO_RIESGO_UPC_2026-11-29.md
+unidad: credito_otorgado
+momento_prediccion: originacion
+etiqueta:
+  nombre_canonico: default_12m
+  alias_aceptado: target_incumplimiento
+  alias_fisico_90d: No equivalente; conservar como antecedente hasta recalculo
+  rutina_unica: training.labeling.reconstruct_default12m
+  horizonte_meses: 12
+  umbral_dias: 30
+  ancla: fecha_desembolso
+  aniversario_inclusivo: true
+  horizonte_incompleto: EXCLUIR_AUN_CON_EVENTO
+  sin_evidencia: SIN_ETIQUETA_NUNCA_0
+pagos:
+  fecha_pago: VENCIMIENTO_PROGRAMADO_NO_EJECUCION
+  fecha_vencimiento: Contrastar contra fecha_pago; no sobrescribir
+  fecha_ejecucion_cargo: Evidencia efectiva requerida; campo no observado en cuota
+    actual
+  parciales: INCOMPATIBLES_REVISION_MANUAL
+  gracia_dias: 0
+  excepciones: REVISION_MANUAL
+  sustitucion: Nuevo credito; preservar cliente y eventos; no inferir negativo del
+    anterior
+procedencia:
+  base_real_aproximada: 2000
+  unidad_registros_base: NO_IDENTIFICADA
+  pertenencia_base_en_dataset: NO_IDENTIFICADA
+  trazabilidad_origen: PENDIENTE
+  representatividad_empresa: NO_ACREDITADA
+sbs:
+  regla: Ultimo informe efectivamente disponible al evaluar
+  dia_referencia_declarado: 30
+  calendario_y_fecha_disponibilidad: PENDIENTE; no asumir dia 30 en todos los meses
+predictores:
+  cliente_id:
+    tipo: string
+    fuente_candidata: cliente.id_cliente; solo agrupacion y seudonimizacion
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: false
+  fecha_solicitud:
+    tipo: date
+    fuente_candidata: Sin campo fisico identificado para fecha_evaluacion
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: false
+  edad:
+    tipo: int
+    fuente_candidata: cliente.fecha_nacimiento; requiere fecha_evaluacion
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: true
+  estado_civil:
+    tipo: category
+    fuente_candidata: cliente.estado_civil; falta disponibilidad historica
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: true
+  nivel_educativo:
+    tipo: category
+    fuente_candidata: Fuente historica utilizable pendiente de identificar
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: true
+  departamento:
+    tipo: category
+    fuente_candidata: cliente_direccion/ubigeo; falta historial disponible al evaluar
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: true
+  actividad_economica:
+    tipo: category
+    fuente_candidata: cliente/actividad_economica; falta disponibilidad historica
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: true
+  tipo_vivienda:
+    tipo: category
+    fuente_candidata: Fuente historica utilizable pendiente de identificar
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: true
+  canal_originacion:
+    tipo: category
+    fuente_candidata: Fuente historica utilizable pendiente de identificar
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: true
+  antiguedad_negocio_meses:
+    tipo: int
+    fuente_candidata: Fuente historica utilizable pendiente de identificar
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: true
+  ingreso_mensual:
+    tipo: float
+    fuente_candidata: Fuente historica utilizable pendiente de identificar
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: true
+  ventas_mensuales:
+    tipo: float
+    fuente_candidata: Fuente historica utilizable pendiente de identificar
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: true
+  monto_solicitado:
+    tipo: float
+    fuente_candidata: Escenario solicitado/propuesto previo al scoring; no sustituir
+      por monto_desembolsado
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: true
+  plazo_meses:
+    tipo: int
+    fuente_candidata: credito.plazo_meses; acreditar oferta conocida al evaluar
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: true
+  tasa_interes_anual:
+    tipo: float
+    fuente_candidata: credito.tea/tasa_interes; acreditar tipo, unidad y disponibilidad
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: true
+  n_entidades_sbs:
+    tipo: int
+    fuente_candidata: Fuente historica utilizable pendiente de identificar
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: true
+  deuda_total_sbs:
+    tipo: float
+    fuente_candidata: Fuente historica utilizable pendiente de identificar
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: true
+  max_dias_atraso_12m:
+    tipo: int
+    fuente_candidata: Historial anterior a evaluacion; nunca mora futura del credito
+      evaluado
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: true
+  n_creditos_previos:
+    tipo: int
+    fuente_candidata: Fuente historica utilizable pendiente de identificar
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: true
+  calificacion_sbs:
+    tipo: ordinal
+    fuente_candidata: Fuente historica utilizable pendiente de identificar
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: true
+  tiene_garantia:
+    tipo: bool
+    fuente_candidata: Fuente historica utilizable pendiente de identificar
+    estado: PENDIENTE_EVIDENCIA
+    condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
+    predictor: true
+uso_entrenamiento_habilitado: false
