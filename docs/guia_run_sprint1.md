@@ -36,12 +36,12 @@ El primer comando entra al proyecto. El segundo crea un entorno aislado de Pytho
 
 Los siguientes comandos utilizan directamente el Python de ese entorno; no necesitas activar `.venv` ni cambiar la política de ejecución de PowerShell. Si `.venv` ya existe y es el entorno que utilizas, omite su creación.
 
-### Hacer una primera ejecución con datos sintéticos
+### Hacer una primera ejecución con datos académicos
 
 No se encontró una carpeta `data/` ni un archivo de entrada en esta copia del proyecto. El generador incluido permite hacer una prueba técnica con datos inventados; no representa registros bancarios reales ni una validación de la tesis.
 
 ```powershell
-# Valor público exclusivamente para la prueba con datos sintéticos.
+# Valor público exclusivamente para la prueba con datos académicos.
 $env:RISK_PSEUDO_SALT = 'solo-prueba-local-datos-sinteticos'
 
 # Crear una muestra de prueba; el generador añade algunos duplicados.
@@ -51,7 +51,7 @@ $env:RISK_PSEUDO_SALT = 'solo-prueba-local-datos-sinteticos'
 & .\.venv\Scripts\python.exe -m training.run_sprint1 --source data/source/solicitudes_demo.csv
 ```
 
-`RISK_PSEUDO_SALT` es la clave que usa el programa para reemplazar los identificadores de clientes por códigos. El valor de ejemplo es solo para datos sintéticos. Con datos reales se necesita una clave privada estable, gestionada fuera del código y del repositorio. El programa actual lee esta variable del entorno y **no carga automáticamente un archivo `.env`**.
+`RISK_PSEUDO_SALT` es la clave que usa el programa para reemplazar los identificadores de clientes por códigos. El valor de ejemplo es solo para datos académicos. Con datos reales se necesita una clave privada estable, gestionada fuera del código y del repositorio. El programa actual lee esta variable del entorno y **no carga automáticamente un archivo `.env`**.
 
 Usa `-m training.run_sprint1` desde la raíz del proyecto: así Python puede resolver las importaciones de `training`. El único argumento propio de esta línea de comandos es `--source`, que es obligatorio.
 

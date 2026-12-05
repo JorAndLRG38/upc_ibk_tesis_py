@@ -1,7 +1,7 @@
 """Demostracion CPU de HU04-HU06 con el mismo codigo del proyecto.
 
 La exportacion autonoma para Colab se genera con scripts/build_colab_demo.py.
-Solo genera datos sinteticos; no acepta fuentes bancarias ni consulta SQL.
+Solo genera datos académicos; no acepta fuentes bancarias ni consulta SQL.
 """
 from __future__ import annotations
 

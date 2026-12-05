@@ -1,6 +1,6 @@
 """Medición de MC2 (rendimiento) y MC3 (escalabilidad) del incremento del Sprint 1.
 
-Ejecuta HU01 + HU03 (sin gráficos) sobre volúmenes crecientes de datos sintéticos y registra
+Ejecuta HU01 + HU03 (sin gráficos) sobre volúmenes crecientes de datos académicos y registra
 tiempo total y memoria pico. El exponente b de t = a * n^b estima la escalabilidad
 (b ~= 1 indica crecimiento lineal).
 """

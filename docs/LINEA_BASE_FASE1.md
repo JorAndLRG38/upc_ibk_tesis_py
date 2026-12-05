@@ -71,7 +71,7 @@ Resultado observado:
 
 ## Interpretación de la línea base
 
-La ejecución confirma que el flujo técnico de ingesta, preparación, Boruta, RFECV, partición agrupada y SMOTE-ENN funciona con datos sintéticos.
+La ejecución confirma que el flujo técnico de ingesta, preparación, Boruta, RFECV, partición agrupada y SMOTE-ENN funciona con datos académicos.
 
 La ejecución no calcula AUC, Recall, F1-score, KS ni Brier Score. RFECV produce una curva de selección interna, pero esa curva no es una métrica de desempeño generalizable de un clasificador.
 

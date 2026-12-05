@@ -1,6 +1,6 @@
 # Plan estratégico incremental del proyecto
 
-> **Actualización 30/11/2026:** las aclaraciones de negocio sustituyen la interpretación de pagos y la procedencia anteriores. Los conteos candidatos v1 quedan retirados como evidencia vigente. Consultar el [informe de cierre](docs/CIERRE_SPRINT2_2026-11-30.md); el Sprint 2 no tiene aceptación integral.
+> **Actualización 04/12/2026:** fuente fija para simulación académica; se descarta integrar un dataset real. El [contrato metodológico v2.2](training/config/contrato_metodologico_v2.yaml) cierra las reglas. La reconstrucción estricta conserva 0 etiquetas acreditables; un [escenario derivado](docs/SIMULACION_FUENTE_FIJA.md) prepara 52 958 etiquetas simuladas con seis factores y sin SBS. HU04–HU06 y la aceptación formal siguen pendientes. El [informe anterior](docs/CIERRE_SPRINT2_2026-11-30.md) conserva el diagnóstico histórico.
 
 ## Propósito
 
@@ -20,15 +20,15 @@ La revisión actual se realizó sobre el repositorio, su documentación y el doc
 - particiones agrupadas por cliente;
 - pruebas automatizadas del flujo existente.
 
-La ejecución actual trabaja con variables numéricas y datos sintéticos. La tesis revisada documenta `default_12m`: atraso de al menos 30 días durante los 12 meses posteriores al desembolso, en solicitudes evaluadas en originación. Esta definición debe confirmarse con el dataset definitivo y mantenerse uniforme entre la tesis, el contrato de datos, el código y los reportes.
+La ejecución actual trabaja con variables numéricas y datos académicos. La tesis revisada documenta `default_12m`: atraso de al menos 30 días durante los 12 meses posteriores al desembolso, en solicitudes evaluadas en originación. La regla está cerrada para la simulación; su aplicación a la fuente fija no produce etiquetas acreditables con los cobros y la cobertura disponibles. Debe mantenerse uniforme entre la tesis, el contrato, el código y los reportes.
 
 Actualmente no se consideran implementados:
 
 - cálculo de AUC como métrica de evaluación;
 - extracción temporal completa desde SQL Server;
-- validación del objetivo `default_12m` con el dataset definitivo;
+- acreditación de etiquetas `default_12m` en la fuente fija;
 - entrenamiento y evaluación final de XGBoost;
-- validación temporal y análisis de generalización con datos reales.
+- validación temporal y análisis de generalización dentro del escenario sintético; no se afirmará generalización a una cartera real.
 
 ## Principios de trabajo
 
@@ -37,7 +37,7 @@ Actualmente no se consideran implementados:
 3. **No mezclar selección con evaluación final.** Boruta y RFECV ayudan a seleccionar variables; AUC debe calcularse sobre predicciones de un clasificador y particiones no utilizadas para ajustar el modelo.
 4. **Prevenir fuga de información.** La transformación, selección, balanceo y entrenamiento deben ajustarse únicamente con los datos permitidos en cada partición.
 5. **Preservar la trazabilidad.** Cada resultado debe registrar fuente, objetivo, variables, configuración, partición, semilla, versiones y limitaciones.
-6. **No presentar datos sintéticos como validación bancaria.** Las ejecuciones sintéticas servirán para probar el flujo técnico, no para afirmar desempeño real.
+6. **No presentar datos académicos como validación bancaria.** Las ejecuciones sintéticas servirán para probar el flujo técnico, no para afirmar desempeño real.
 7. **Usar la nomenclatura confirmada.** La métrica correcta es KS; K2 fue un error al formular la solicitud inicial y no es una técnica adicional del proyecto.
 8. **Registrar cada intervención.** Todo cambio o ejecución relevante debe anotarse en [BITACORA_DESARROLLO.md](./BITACORA_DESARROLLO.md), con fecha, hora, solicitud, archivos afectados y resultado breve.
 
@@ -61,24 +61,27 @@ El [informe de Fase 2](./docs/FASE2_DATOS_OBJETIVO.md) registra consultas
 reproducibles, resultados, contrato propuesto y condiciones para cerrar la
 fase. La fase permanece pendiente de validación; no se adelanta modelamiento.
 El usuario no conserva el generador original; se implementó una
-[reconstrucción candidata desde cuotas](./docs/RECONSTRUCCION_DEFAULT12M.md)
-con 70.840 etiquetas candidatas y 29.160 nulas. Sus supuestos de pagos aún
-deben validarse; no se habilita entrenamiento.
+[reconstrucción candidata desde cuotas](./docs/RECONSTRUCCION_DEFAULT12M.md).
+La regla v2 aplicada estrictamente a la fuente fija dejó **0 etiquetas
+acreditables**, porque faltan cobros y cobertura; los conteos candidatos
+anteriores fueron retirados. La [capa derivada](./docs/SIMULACION_FUENTE_FIJA.md)
+simula esos eventos y prepara 52 958 filas, separadas de la fuente original.
+No se ha integrado esta salida a HU04–HU06 ni habilitado entrenamiento.
 
 Actividades, en orden:
 
-1. **Primero:** validar `default_12m` con el dataset definitivo: comprobar que la etiqueta corresponde a un atraso de al menos 30 días durante los 12 meses posteriores al desembolso y que cada observación tiene el horizonte completo.
+1. **Primero:** conservar la regla cerrada de `default_12m` y comprobar en la fuente fija los cobros, la cobertura y el horizonte de cada crédito; mantener sin etiqueta los casos sin evidencia.
 2. Localizar y revisar el código, las configuraciones y las evidencias de XGBoost v1 mencionados en la tesis. Registrar si existen fuera de este checkout y si son reproducibles; no dar HU07 por implementada sin esa verificación.
 3. Precisar la unidad de observación y las fechas de solicitud, desembolso, corte y seguimiento.
 4. Identificar las variables disponibles en originación y sus ventanas históricas.
 5. Verificar duplicados, clientes compartidos y disponibilidad histórica.
-6. Documentar el contrato de datos definitivo y sus reglas de calidad; corregir las referencias heredadas a 90 días en el ejecutor y sus reportes cuando se valide el alcance funcional.
+6. Aplicar el [contrato metodológico v2.2](training/config/contrato_metodologico_v2.yaml) sin cambiar el contrato operativo de la demo; corregir referencias heredadas a 90 días cuando se integren salidas nuevas.
 
-**Resultado esperado:** objetivo y contrato de datos validados antes del modelamiento, más el estado verificable de XGBoost v1 registrado para conservar la trazabilidad de HU07.
+**Resultado esperado:** reglas cerradas y estado de datos explícito antes del modelamiento, más el estado verificable de XGBoost v1 registrado para conservar la trazabilidad de HU07. La reejecución de HU04–HU06 y la aceptación formal permanecen pendientes.
 
-### Fase 3. Integrar la fuente real de datos
+### Fase 3. Integrar la fuente sintética fija
 
-**Objetivo:** reemplazar gradualmente la dependencia de datos sintéticos.
+**Objetivo:** conectar de forma trazable la fuente fija con el pipeline de simulación, sin incorporar datos reales.
 
 Actividades:
 

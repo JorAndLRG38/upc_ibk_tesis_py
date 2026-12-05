@@ -15,7 +15,7 @@ scripts y están excluidos por `.gitignore`.
 | `docs/` | Guías operativas, límites conocidos y documentación del proyecto. |
 | `notebooks/` | Notebooks reproducibles para EDA y demostración de Sprint 2, sin salidas guardadas. |
 | `quality/` | Benchmark reproducible de rendimiento del flujo de Sprint 1. |
-| `scripts/` | Puntos de entrada auxiliares: datos sintéticos, demo, exportación Colab y conexión. |
+| `scripts/` | Puntos de entrada auxiliares: datos académicos, demo, exportación Colab y conexión. |
 | `test/` | Pruebas automatizadas y fixtures; se conservan como evidencia técnica. |
 | `training/` | Pipeline principal de ingesta, EDA, preparación, seguridad y Sprint 2. |
 
@@ -86,7 +86,7 @@ entorno de desarrollo. No forman parte del código fuente ni de la publicación.
 
 | Archivo | Contenido y uso |
 |---|---|
-| `benchmark.py` | Genera datos sintéticos, ejecuta ingesta/prepare y registra tiempo y memoria en un reporte local de calidad. |
+| `benchmark.py` | Genera datos académicos, ejecuta ingesta/prepare y registra tiempo y memoria en un reporte local de calidad. |
 
 ## `scripts/`
 
@@ -103,7 +103,7 @@ entorno de desarrollo. No forman parte del código fuente ni de la publicación.
 
 | Archivo | Contenido y uso |
 |---|---|
-| `conftest.py` | Fixtures y configuración común: contrato, datos sintéticos y rutas de prueba. |
+| `conftest.py` | Fixtures y configuración común: contrato, datos académicos y rutas de prueba. |
 | `test_colab_demo.py` | Verifica el bundle Colab, sus hashes, fuentes, notebook limpio y comportamiento aislado. |
 | `test_database_connection.py` | Prueba configuración, conexión, errores sanitizados, cierre y CLI usando dobles; no requiere SQL Server real. |
 | `test_phase2_database_audit.py` | Verifica discrepancias de etiqueta, ausencia de validación automática, liberación de recursos y fallos sin reporte de éxito. |

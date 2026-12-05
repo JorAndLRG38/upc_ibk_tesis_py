@@ -1,5 +1,14 @@
 # Fase 2: datos y objetivo predictivo
 
+> **Decisión posterior, 04/12/2026:** se conserva la fuente del caso para una
+> simulación académica y se descarta buscar un dataset real. Las reglas están
+> cerradas en el [contrato metodológico v2.2](../training/config/contrato_metodologico_v2.yaml).
+> La reconstrucción estricta del ZIP fijo produjo 0 etiquetas acreditables. Una
+> [capa derivada](SIMULACION_FUENTE_FIJA.md) prepara 52 958 etiquetas
+> simuladas, separadas de la fuente. La reejecución de HU04–HU06 y la
+> aceptación formal permanecen pendientes. Los diagnósticos fechados más
+> abajo conservan su valor histórico.
+
 > **Actualización 30/11/2026:** las aclaraciones de negocio sustituyen la interpretación de pagos y la procedencia anteriores. Los conteos candidatos v1 quedan retirados como evidencia vigente. Consultar el [informe de cierre](CIERRE_SPRINT2_2026-11-30.md); el Sprint 2 no tiene aceptación integral.
 
 ## Estado al 27/11/2026

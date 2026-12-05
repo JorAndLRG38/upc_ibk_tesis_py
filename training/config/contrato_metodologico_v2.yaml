@@ -1,39 +1,101 @@
-version: 2.0.0
-estado: DEFINIDO_PENDIENTE_ACEPTACION_DATOS
+version: 2.2.0
+estado: REGLAS_CERRADAS_PARA_SIMULACION
 fuente_decisiones: CONSOLIDADO_TECNICO_RIESGO_UPC_2026-11-29.md
+fuente:
+  alcance: SIMULACION_ACADEMICA
+  origen_fijo: Base SQL Server y ZIP/CSV conservados del mismo caso sintetico
+  cambio_de_fuente: NO_PREVISTO
+  datos_reales_para_entrenamiento: FUERA_DE_ALCANCE
+  regla_de_integridad: No modificar originales; derivar salidas versionadas con hash
+  limite: No interpretar resultados como desempeno en cartera real de la empresa
 unidad: credito_otorgado
 momento_prediccion: originacion
+poblacion:
+  objetivo: Microempresa unipersonal RUC 10 simulada
+  elegibilidad: Requiere regla o marca de segmento en la fuente fija
+  si_no_se_acredita: SEGMENTO_NO_VERIFICABLE; no inferir RUC 10 desde DNI o RUC nulo
+claves_y_fechas:
+  cliente: id_cliente; solo agrupacion y seudonimizacion
+  credito: id_credito; una etiqueta por credito otorgado
+  solicitud: Vincular a credito si la fuente lo permite; no inventar solicitud historica
+  fecha_evaluacion: Fecha de decision de solicitud anterior o igual a desembolso
+  si_falta_fecha_evaluacion: NO_ELEGIBLE_PARA_MODELO_DE_ORIGINACION
+  fecha_desembolso: Inicio del horizonte de la etiqueta; nunca predictor
+  fecha_corte: Fijada y registrada por ejecucion; no usar datos posteriores
 etiqueta:
   nombre_canonico: default_12m
-  alias_aceptado: target_incumplimiento
-  alias_fisico_90d: No equivalente; conservar como antecedente hasta recalculo
+  alias_fisico_no_equivalente: target_incumplimiento; corresponde a >=1 dia en 90 dias desde snapshot
   rutina_unica: training.labeling.reconstruct_default12m
   horizonte_meses: 12
   umbral_dias: 30
   ancla: fecha_desembolso
   aniversario_inclusivo: true
+  evento: Cuota impaga al dia calendario 30 desde vencimiento dentro del horizonte
+  pago_total_dia_30: Evento positivo aunque se regularice ese dia
+  positivo: Evento acreditado dentro del horizonte completo
+  negativo: Horizonte completo, cobertura continua y todos los cargos acreditados sin evento
   horizonte_incompleto: EXCLUIR_AUN_CON_EVENTO
   sin_evidencia: SIN_ETIQUETA_NUNCA_0
+  discrepancias_y_parciales: REVISION_MANUAL_SIN_ETIQUETA
 pagos:
   fecha_pago: VENCIMIENTO_PROGRAMADO_NO_EJECUCION
   fecha_vencimiento: Contrastar contra fecha_pago; no sobrescribir
   fecha_ejecucion_cargo: Evidencia efectiva requerida; campo no observado en cuota
     actual
+  cargo_no_ejecutado_confirmado: Significa obligacion aun impaga al dia 30;
+    un intento fallido en el vencimiento por si solo no basta
   parciales: INCOMPATIBLES_REVISION_MANUAL
   gracia_dias: 0
   excepciones: REVISION_MANUAL
   sustitucion: Nuevo credito; preservar cliente y eventos; no inferir negativo del
     anterior
 procedencia:
-  base_real_aproximada: 2000
-  unidad_registros_base: NO_IDENTIFICADA
-  pertenencia_base_en_dataset: NO_IDENTIFICADA
-  trazabilidad_origen: PENDIENTE
-  representatividad_empresa: NO_ACREDITADA
+  referencia_empresarial: Contexto del caso; no fuente de entrenamiento real
+  mencion_anterior_2000_registros: Antecedente documental sin trazabilidad; no utilizar como base
+  trazabilidad_generador_original: NO_DISPONIBLE
+  representatividad_empresa: NO_ACREDITADA; no afirmar validez externa
 sbs:
-  regla: Ultimo informe efectivamente disponible al evaluar
-  dia_referencia_declarado: 30
-  calendario_y_fecha_disponibilidad: PENDIENTE; no asumir dia 30 en todos los meses
+  uso_en_proyecto: false
+  decision: Excluir datos SBS de los predictores del escenario academico
+reglas_predictores:
+  inclusion: Solo valor de la fuente fija efectivamente disponible en fecha_evaluacion
+  fecha_disponibilidad: Debe ser menor o igual a fecha_evaluacion
+  faltante_sin_fuente: EXCLUIR_VARIABLE; no fabricar ni imputar una columna totalmente ausente
+  snapshot_posterior: EXCLUIR_VARIABLE; no usar como valor de originacion
+  prohibidos: Identificadores, default_12m, target_incumplimiento, mora futura,
+    cobros futuros y resultado de la solicitud
+  monto_solicitado: No sustituir por monto desembolsado en datos observados;
+    el escenario derivado puede usarlo como proxy declarado, nunca como hecho historico
+  historial_atrasos: Maximo de dias de atraso en los 12 meses calendario
+    anteriores a fecha_evaluacion; excluir el credito evaluado
+  transformaciones: Ajustar solo con entrenamiento; aplicar al resto sin reajustar
+  variables_categoricas: Conservar contrato v1; integracion con SMOTE-ENN pendiente de HU04-HU06
+escenario_derivado_fuente_fija:
+  version: 1.0.1
+  script: scripts.prepare_fixed_source_simulation
+  sha256_zip: 29db76791c76b09ba65a53ad8f9e5c0141256a463ffb1d91f25d9e14edefd014
+  fecha_evaluacion_simulada: fecha_desembolso menos un dia calendario
+  fecha_pago_fuente: No acredita cargo; 142264 discrepancias registradas,
+    PENDIENTES_DE_REVISION; normalizacion provisional solo en capa derivada
+  regla_cobros: ACEPTADA_POR_USUARIO
+  exclusion_cuotas_incompatibles: ACEPTADA_POR_USUARIO
+  cuota_pagada_completa: fecha_ejecucion_simulada = fecha_vencimiento + dias_mora
+  cuota_vencida_sin_pago: permanece impaga en el escenario
+  cuota_parcial_o_pendiente: excluir credito si ocurre dentro del primer ano
+  cobertura: Declarada por el escenario hasta aniversario, no observada
+  horizonte_incompleto: excluir al corte fijo 2026-08-31
+  inclusion_futura_horizonte_incompleto: Requiere simular eventos posteriores
+    al corte hasta el aniversario en otra version de escenario; no aplicar ahora
+  monto_solicitado: Proxy simulado igual a monto_desembolsado
+  tasa_interes_anual: TEA tratada como oferta conocida; supuesto
+  max_dias_atraso_12m: Maximo de cortes observados de otros creditos del cliente
+    en los 12 meses anteriores a fecha_evaluacion; cero significa ninguno observado
+  factores_aprobados: [edad, monto_solicitado, plazo_meses, tasa_interes_anual,
+    n_creditos_previos, max_dias_atraso_12m]
+  datos_sbs_utilizados: false
+  datos_preparados_para_experimento: true
+  uso_entrenamiento_habilitado: false
+  motivo_bloqueo: HU04-HU06 y aceptacion formal pendientes
 predictores:
   cliente_id:
     tipo: string
@@ -128,16 +190,16 @@ predictores:
     predictor: true
   n_entidades_sbs:
     tipo: int
-    fuente_candidata: Fuente historica utilizable pendiente de identificar
-    estado: PENDIENTE_EVIDENCIA
+    fuente_candidata: Fuera del alcance decidido
+    estado: FUERA_DE_ALCANCE
     condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
-    predictor: true
+    predictor: false
   deuda_total_sbs:
     tipo: float
-    fuente_candidata: Fuente historica utilizable pendiente de identificar
-    estado: PENDIENTE_EVIDENCIA
+    fuente_candidata: Fuera del alcance decidido
+    estado: FUERA_DE_ALCANCE
     condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
-    predictor: true
+    predictor: false
   max_dias_atraso_12m:
     tipo: int
     fuente_candidata: Historial anterior a evaluacion; nunca mora futura del credito
@@ -153,10 +215,10 @@ predictores:
     predictor: true
   calificacion_sbs:
     tipo: ordinal
-    fuente_candidata: Fuente historica utilizable pendiente de identificar
-    estado: PENDIENTE_EVIDENCIA
+    fuente_candidata: Fuera del alcance decidido
+    estado: FUERA_DE_ALCANCE
     condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
-    predictor: true
+    predictor: false
   tiene_garantia:
     tipo: bool
     fuente_candidata: Fuente historica utilizable pendiente de identificar
@@ -164,3 +226,8 @@ predictores:
     condicion_temporal: fecha_disponibilidad <= fecha_evaluacion
     predictor: true
 uso_entrenamiento_habilitado: false
+pendiente_sin_cambiar_reglas:
+  - Cobros y cobertura suficientes en la fuente fija; sin ellos conservar etiquetas nulas
+  - Fecha de evaluacion y valores disponibles en originacion verificables
+  - Reejecucion y cierre de evidencias HU04-HU06
+  - Aceptacion formal del dataset y resultados

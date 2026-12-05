@@ -22,7 +22,7 @@ Estados: **implementado** significa que existe código y prueba o ejecución; **
 | Cap. 3 y objetivo OE2 | Explicabilidad global y local con SHAP y LIME | No se identificó componente de explicabilidad; [estado actual](../README.md) | Pendiente; requiere predictor entrenado y validado. |
 | Glosario, «Incumplimiento operativo del estudio» | `default_12m`: atraso ≥ 30 días en los 12 meses posteriores al desembolso | [Contrato de datos](../training/config/data_contract.yaml) y [auditoría de Fase 2](./FASE2_DATOS_OBJETIVO.md) | Usuario confirmó conservar este objetivo y adaptar la fuente sintética, cuya etiqueta es ≥1 día / 90 días desde snapshot. Reconstrucción de 12 meses y cobertura pendientes; las 341 diferencias entre objetivos no prueban errores de origen. |
 | Cap. 1, §1.2.1 y cap. 3 | Scoring de solicitudes en originación, RUC 10 | [Informe de Fase 2](./FASE2_DATOS_OBJETIVO.md) | No validado: snapshots 120–720 días después del desembolso, RUC nulos y ausencia de fecha de solicitud; falta acreditar disponibilidad en originación. |
-| Cap. 4, §4.2, DoD del sprint | Código, configuración, semillas, pruebas y evidencias reproducibles | [Línea base](./LINEA_BASE_FASE1.md) y [bitácora](../BITACORA_DESARROLLO.md) | Parcial: 78 pruebas aprobadas con datos sintéticos; no acredita HU07 ni métricas de éxito. |
+| Cap. 4, §4.2, DoD del sprint | Código, configuración, semillas, pruebas y evidencias reproducibles | [Línea base](./LINEA_BASE_FASE1.md) y [bitácora](../BITACORA_DESARROLLO.md) | Parcial: 78 pruebas aprobadas con datos académicos; no acredita HU07 ni métricas de éxito. |
 
 ## Cuestiones que pasan a las fases siguientes
 

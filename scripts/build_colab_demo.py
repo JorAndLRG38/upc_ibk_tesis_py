@@ -254,7 +254,7 @@ else:
     md('''## Cierre sugerido para la exposición
 
 > Hemos ejecutado una primera base funcional de Boruta, RFECV y SMOTE-ENN
-> con datos sintéticos. La selección y el remuestreo se ajustan en entrenamiento;
+> con datos académicos. La selección y el remuestreo se ajustan en entrenamiento;
 > validación y test conservan sus filas. Seguimos desarrollando la integración
 > con la base de datos, el objetivo de atraso de 30 días en doce meses y el
 > entrenamiento y evaluación de XGBoost. Esta ejecución demuestra el flujo

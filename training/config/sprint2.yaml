@@ -1,3 +1,7 @@
+# Configuracion historica del CSV de laboratorio. No usar con la fuente fija:
+# contiene variables SBS del ejemplo anterior. El escenario aprobado del
+# proyecto utiliza solo seis factores, descritos en contrato_metodologico_v2.yaml;
+# la integracion y reejecucion de HU04-HU06 siguen pendientes.
 # Base experimental exclusivamente numerica. No valida el objetivo de atraso >=30 dias en 12 meses.
 seed: 42
 holdout_folds: 5

@@ -112,7 +112,7 @@ no aceptación del objetivo ni del contrato definitivo.
 ### 3. Reconstrucción candidata desde el ZIP conservado
 
 Sustituir la ruta del ZIP por su ubicación local. El ejemplo de clave es
-exclusivamente para estos datos sintéticos.
+exclusivamente para estos datos académicos.
 
 ```powershell
 $env:RISK_PSEUDO_SALT = 'solo-reconstruccion-local-sintetica'
@@ -179,7 +179,7 @@ Persisten cuatro `FutureWarning` del `TargetEncoder` existente.
 & .\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
 ```
 
-Las pruebas usan datos sintéticos y dobles; no requieren SQL Server ni
+Las pruebas usan datos académicos y dobles; no requieren SQL Server ni
 credenciales. Cubren algoritmos reales, separación por cliente, test sin
 ajustes ni remuestreo, validación dentro de folds, fronteras del objetivo,
 año bisiesto, pagos parciales, cronogramas inválidos, integridad,

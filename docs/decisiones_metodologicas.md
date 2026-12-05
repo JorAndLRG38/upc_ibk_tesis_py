@@ -1,10 +1,10 @@
 # Decisiones metodológicas y cuestiones abiertas
 
-> **Actualización 30/11/2026:** las aclaraciones de negocio sustituyen la interpretación de pagos y la procedencia anteriores. Los conteos candidatos v1 quedan retirados como evidencia vigente. Consultar el [informe de cierre](CIERRE_SPRINT2_2026-11-30.md); el Sprint 2 no tiene aceptación integral.
+> **Actualización 04/12/2026:** el alcance queda fijado en una simulación académica con la fuente conservada; no se buscará un dataset real. El [contrato metodológico v2.2](../training/config/contrato_metodologico_v2.yaml) cierra las reglas. La [capa derivada](SIMULACION_FUENTE_FIJA.md) prepara 52 958 etiquetas simuladas con seis factores, sin SBS; HU04–HU06 y la aceptación formal siguen pendientes. Los registros fechados anteriores se conservan como historia de decisiones.
 
 ## Fuente y criterio de estado
 
-La referencia es la tesis **Modelo predictivo basado en XGBoost para la identificación temprana del riesgo de incumplimiento en créditos otorgados a microempresas unipersonales**, proporcionada el 14/11/2026. Esta página distingue lo **documentado en la tesis**, lo **implementado en el repositorio** y lo **pendiente de validación**. No sustituye la confirmación del asesor ni del responsable del dataset definitivo.
+La referencia es la tesis **Modelo predictivo basado en XGBoost para la identificación temprana del riesgo de incumplimiento en créditos otorgados a microempresas unipersonales**, proporcionada el 14/11/2026. Esta página distingue lo **documentado en la tesis**, lo **implementado en el repositorio** y lo **pendiente de validación**. El contrato académico de reglas está cerrado para la fuente fija; la aptitud de sus datos sigue siendo una cuestión distinta.
 
 ## Definiciones documentadas en la tesis
 
@@ -35,12 +35,39 @@ El 14/11/2026 el usuario confirmó que “K2” fue un error al escribir y que l
 
 | ID | Pregunta | Responsable o momento de resolución |
 |---|---|---|
-| D-01 | ¿El dataset definitivo permite reconstruir `default_12m` con ≥ 30 días de atraso en los 12 meses posteriores al desembolso y verificar el horizonte completo? | Responsable de datos y Fase 2. |
-| D-02 | ¿Qué variables financieras, tributarias y crediticias estaban disponibles en la fecha de originación? ¿Cuál es la ventana de `max_dias_atraso_12m`? | Responsable de datos y Fase 2. |
+| D-01 | ¿La fuente fija permite asignar `default_12m` bajo la regla cerrada? **No con la evidencia actual:** 0 etiquetas asignables; faltan cobros y cobertura. | Regla resuelta; disponibilidad de datos pendiente, sin buscar otra fuente. |
+| D-02 | ¿Qué variables financieras, tributarias y crediticias estaban disponibles en la fecha de originación? ¿Cuál es la ventana de `max_dias_atraso_12m`? | Regla cerrada: usar solo valores disponibles al evaluar e historial previo; mapeo físico y datos faltantes aún pendientes. |
 | D-04 | ¿Existen código o registros de XGBoost v1 fuera de este checkout que sustenten el cap. 4, §4.2 de la tesis? | Revisar después de validar `default_12m`, en la Fase 2, antes de afirmar HU07 implementada. |
 | D-05 | ¿Cómo combinar agrupación por cliente y control temporal con la validación cruzada estratificada descrita en la tesis? | Protocolo experimental de Fases 4 y 6. |
 
 La métrica **KS forma parte de la evaluación prevista**. Ningún resultado sintético demuestra cumplimiento de las metas de desempeño de la tesis.
+
+**D-09, resuelta el 04/12/2026:** usar únicamente la fuente fija del caso para
+simulación académica. No obtener ni integrar datos reales de clientes. Se
+aplica la regla de 30 días en 12 meses; su ejecución más reciente sobre el ZIP
+conservado dejó 100 000 etiquetas nulas. El contrato v2.1 establece exclusión
+ante falta de fecha de evaluación, cobro, cobertura o disponibilidad de un
+predictor, sin alterar el contrato v1 ni el funcionamiento actual de la demo.
+Las tareas de reejecución HU04–HU06 y aceptación formal siguen pendientes.
+
+**D-10, implementación del 04/12/2026:** se preserva el ZIP fijo (SHA-256
+registrado en el contrato) y se construye una capa de eventos de cargo
+simulados desde estados de cuota y `dias_mora`. Una fecha de evaluación
+simulada y seis factores disponibles en el escenario producen un dataset
+separado de 52 958 créditos, con 13 086 etiquetas positivas. La
+[documentación del escenario](SIMULACION_FUENTE_FIJA.md) detalla los supuestos,
+17 802 exclusiones por cuotas incompatibles y el tratamiento de los 29 160
+horizontes incompletos. La reconstrucción estricta sigue en 0 etiquetas
+acreditables; `uso_entrenamiento_habilitado` permanece en `false`.
+
+**D-11, alcance del escenario confirmado por el usuario:** se acepta la regla
+de cobros simulados y la exclusión de cuotas incompatibles. Los seis factores
+preparados bastan para el proyecto; SBS queda fuera del alcance. Las 142 264
+fechas discrepantes quedan pendientes de revisión, con normalización
+provisional solo en la capa derivada. Los 29 160 créditos sin doce meses
+completos conservan etiqueta nula al corte fijo; incluirlos requeriría
+simular hechos posteriores al corte en otra versión del escenario. HU04–HU06
+y la aceptación formal siguen pendientes.
 
 ## Evidencia de Fase 2 (27/11/2026)
 
@@ -60,7 +87,7 @@ externa de XGBoost v1.
 
 **D-06, resuelta el 27/11/2026:** el usuario confirmó conservar el objetivo
 de la tesis (≥30 días / 12 meses desde desembolso, en originación) y adaptar
-los datos sintéticos. No se cambia el estudio a seguimiento de 90 días. La
+los datos académicos. No se cambia el estudio a seguimiento de 90 días. La
 adaptación requiere cobertura de resultados; entre los 70.840 créditos maduros
 por calendario, 456 tienen eventos ≥30 observados y 70.384 no pueden tratarse
 como negativos solo por ausencia de evidencia.

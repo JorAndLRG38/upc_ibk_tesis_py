@@ -1,12 +1,12 @@
 # Identificación temprana del riesgo de atraso — UPC
 
-> **Actualización 30/11/2026:** las aclaraciones de negocio sustituyen la interpretación de pagos y la procedencia anteriores. Los conteos candidatos v1 quedan retirados como evidencia vigente. Consultar el [informe de cierre](docs/CIERRE_SPRINT2_2026-11-30.md); el Sprint 2 no tiene aceptación integral.
+> **Actualización 04/12/2026:** el proyecto usa la fuente fija como simulación académica y no incorporará un dataset de clientes reales. La reconstrucción estricta da 0 etiquetas acreditables; un [escenario derivado reproducible](docs/SIMULACION_FUENTE_FIJA.md) prepara 52 958 etiquetas **simuladas** con seis factores, sin datos SBS. Las reglas están en el [contrato metodológico v2.2](training/config/contrato_metodologico_v2.yaml). HU04–HU06 y la aceptación formal siguen pendientes; el entrenamiento no está habilitado. El [informe anterior](docs/CIERRE_SPRINT2_2026-11-30.md) conserva el diagnóstico histórico.
 
 Proyecto de tesis en desarrollo para estimar, **en la originación de una
 solicitud de crédito**, el riesgo de incumplimiento de microempresas
 unipersonales (RUC 10). La definición operativa documentada de `default_12m`
 es un atraso de al menos 30 días durante los 12 meses posteriores al
-desembolso; debe confirmarse con el dataset definitivo. El proyecto busca
+desembolso. El proyecto busca
 apoyar la gestión preventiva del riesgo en un entorno controlado de
 investigación.
 
@@ -16,32 +16,33 @@ investigación.
 |---|---|
 | Sprint 1 | Ingesta de CSV, validación, seudonimización, análisis exploratorio y preprocesamiento. |
 | Conexión SQL Server | Configuración externa, clase de conexión y comprobación de lectura con `SELECT 1`. |
-| Fase 2: datos y objetivo | Auditoría agregada de SQL Server ejecutada; etiqueta y contrato definitivo pendientes de validación. |
+| Fase 2: datos y objetivo | Contrato cerrado; la fuente no acredita cobros, pero la capa derivada prepara un escenario con 52 958 etiquetas simuladas. Entrenamiento y aceptación pendientes. |
 | HU04: Boruta | Selección inicial implementada con `BorutaPy` y Random Forest. |
 | HU05: RFECV | Refinamiento del subconjunto con validación agrupada por cliente. |
 | HU06: SMOTE-ENN | Remuestreo aplicado únicamente al entrenamiento; validación y test conservan sus filas. |
 
 El Sprint 2 es una **base experimental con variables numéricas de datos
 sintéticos**. El contrato usa `default_12m`, pero el generador sintético no
-demuestra que la etiqueta corresponda a pagos observados durante los 12 meses
-posteriores al desembolso. Quedan pendientes la extracción desde SQL Server
-hacia el pipeline, la validación temporal de la etiqueta y de las variables
-disponibles en originación, el entrenamiento y evaluación de XGBoost y el
-servicio de inferencia. No se dispone todavía de un modelo validado para
-evaluar solicitudes reales. La tesis contempla AUC-ROC, Recall, F1-score, KS
+demuestra que la etiqueta corresponda a cobros y seguimiento completos durante
+los 12 meses posteriores al desembolso. Quedan pendientes la integración de
+la fuente fija al pipeline, la acreditación temporal de la etiqueta y de las
+variables disponibles en originación, el entrenamiento y evaluación de
+XGBoost y el servicio de inferencia. No se dispone todavía de un modelo
+validado para evaluar solicitudes. La tesis contempla AUC-ROC, Recall, F1-score, KS
 y Brier Score; ninguna de estas métricas finales se calcula en la demo actual.
 
-La nueva versión solicitada se trabajará con **datos completamente
-sintéticos**, sin obtener ni utilizar información confidencial de clientes.
-Solicitar su generación no implica que ya estén recibidos, cargados o
-validados. La BD y el ZIP históricos conservan una etiqueta de un día de
-atraso en 90 días, que no equivale al objetivo vigente de 12 meses.
+El trabajo continuará con la **fuente sintética fija del caso** para replicar
+escenarios académicos; no se solicitará una nueva fuente ni datos reales de
+clientes. La BD y el ZIP conservan una etiqueta de un día de atraso en 90
+días, que no equivale al objetivo vigente de 12 meses.
 
 El contraste actual encontró cuotas parciales incompatibles con el flujo y
 falta de evidencia de ejecución de cobros. Los candidatos anteriores se
 retiraron como evidencia vigente. `fecha_pago` en `cuota` representa
 vencimiento; la rutina v2 requiere evidencia explícita del cargo y cobertura
-para asignar candidatos. Las tasas 2020–2025 del diseño anterior son
+para asignar candidatos. La reconstrucción estricta produjo **0 etiquetas
+acreditables**; la [capa derivada](docs/SIMULACION_FUENTE_FIJA.md) simula cargos
+y cobertura con supuestos explícitos, sin alterar el ZIP. Las tasas 2020–2025 del diseño anterior son
 supuestos, no tasas históricas oficiales de Interbank. Véase el
 [informe vigente](docs/CIERRE_SPRINT2_2026-11-30.md).
 
@@ -83,7 +84,7 @@ Este comando muestra JSON en consola; no guarda un reporte automáticamente.
 ## Ejecutar la demostración
 
 Genera un CSV sintético local y establece la clave de seudonimización para
-esa sesión. El valor del ejemplo es exclusivamente para datos sintéticos;
+esa sesión. El valor del ejemplo es exclusivamente para datos académicos;
 la clave utilizada con información autorizada debe mantenerse privada y
 estable para conservar los mismos seudónimos.
 
@@ -105,8 +106,8 @@ preparador serializado y manifiestos de integridad. Ese preparador **no es
 un clasificador XGBoost**. Los datos, logs y artefactos generados se mantienen
 fuera de Git.
 
-El generador anterior crea exclusivamente el CSV plano de la demo; no genera
-el dataset relacional de 100.000 créditos solicitado ni completa las tablas
+El generador anterior crea exclusivamente el CSV plano de la demo; no
+reproduce la fuente relacional fija de 100.000 créditos ni completa las tablas
 vacías de SQL Server. Sprint 1 no es un prerrequisito de ejecución de Sprint 2:
 ambos leen el CSV de origen y Sprint 2 realiza sus propias particiones.
 
@@ -136,8 +137,8 @@ de etiquetas ni disponibilidad de datos para entrenamiento.
 
 Los SQL en `database/sql/` son referencias de estructura y carga de correos;
 no se ejecutan desde estos comandos ni generan los cobros y finanzas faltantes.
-La recepción y carga de la nueva versión sintética requerirán comprobar su
-esquema y consistencia antes de integrarla al entrenamiento.
+La fuente fija conserva esas brechas; no se habilita su integración al
+entrenamiento solo por completar una consulta o cambiar nombres de columnas.
 
 ## Reconstruir candidatos desde CSV o ZIP
 
@@ -206,7 +207,7 @@ salida parcial o un reporte antiguo como una ejecución correcta.
 
 Para presentar una prueba inicial en Google Colab, sube
 [`notebooks/demo_sprint2_colab.ipynb`](notebooks/demo_sprint2_colab.ipynb).
-Incluye el código necesario y genera datos sintéticos sin depender de GitHub
+Incluye el código necesario y genera datos académicos sin depender de GitHub
 ni SQL Server. También está disponible el
 [script autónomo](colab/demo_sprint2_colab.py) y la
 [guía de ejecución](docs/demo_colab.md).
@@ -215,7 +216,7 @@ ni SQL Server. También está disponible el
 & .\.venv\Scripts\python.exe -m pytest
 ```
 
-Las pruebas usan datos sintéticos y dobles de conexión; no requieren
+Las pruebas usan datos académicos y dobles de conexión; no requieren
 credenciales de una base bancaria. Incluyen validación de datos,
 seudonimización, configuración de conexión, selección de variables y
 controles para que el remuestreo no altere validación ni test.
@@ -240,7 +241,71 @@ con código 0; los reportes esperados se comprobaron en disco. La suite aprobó
 de los comandos está en
 `reports/verificacion_comandos/20261201T015005Z/resumen_verificacion.json`;
 el nombre de la carpeta utiliza UTC. Estas ejecuciones comprobaron el flujo
-actual con datos de laboratorio e históricos, no la nueva versión solicitada.
+de laboratorio y la fuente histórica fija, sin acreditar etiquetas para
+entrenamiento.
+
+## Casos sintéticos para presentar el reporte individual
+
+Ejecuta todo el archivo [CASOS_PRUEBA_REPORTE_SPRINT2.sql](database/sql/CASOS_PRUEBA_REPORTE_SPRINT2.sql)
+en SSMS, conectado al servidor del proyecto. Crea el esquema `demo_rest_s2`
+en `upc_risk_model_db`, ocho clientes ficticios y ocho solicitudes pendientes.
+El script contiene todos los datos y puede repetirse. Requiere permisos de creación
+de esquema, tablas y procedimiento. Esta demo tiene fecha de evaluación 31/08/2026.
+
+Consulta desde SSMS para obtener el resultado tabular:
+
+```sql
+EXEC demo_rest_s2.consultar 'DNI', '99000001', NULL;
+EXEC demo_rest_s2.consultar 'RUC', '10990000010', NULL;
+```
+
+Después de ejecutar el SQL manualmente, genera el reporte básico HTML y JSON
+desde la raíz del proyecto usando la conexión `.env`:
+
+```powershell
+& .\.venv\Scripts\python.exe -m scripts.report_credit_demo --tipo DNI --documento 99000001
+& .\.venv\Scripts\python.exe -m scripts.report_credit_demo --tipo RUC --documento 10990000010
+& .\.venv\Scripts\python.exe -m scripts.report_credit_demo --tipo DNI --documento 99000007 --solicitud 107
+```
+
+Cada comando imprime la ruta de `reporte.html`, dentro de `reports/demo_rest/`.
+El documento muestra cliente, solicitud, mes financiero, ingresos, gastos,
+cuotas totales, pagadas y vigentes, pago mensual de obligaciones, saldo disponible,
+cuota propuesta, porcentaje simulado, resultado y
+un texto fijo de mejora. Las calificaciones y decisiones son fixtures ficticios
+para presentar el formato. La integración del modelo y el endpoint REST quedan pendientes.
+
+| DNI de prueba | Caso |
+|---|---|
+| `99000001` | 92 %, califica simulado |
+| `99000002` | 84 %, califica simulado |
+| `99000003` | 72 %, no califica simulado |
+| `99000004` | 55 %, no califica simulado |
+| `99000005` | 30 %, no califica simulado |
+| `99000006` | Información financiera pendiente |
+| `99000007` | Elegir solicitud 107 u 108 |
+| `99000008` | Sin solicitud pendiente |
+
+«Cuotas vigentes» es una cantidad: cuotas totales menos cuotas pagadas. En el
+caso `99000001`, son `24 − 6 = 18`. El importe `S/ 500,00` se muestra aparte
+como pago mensual de obligaciones vigentes. Los gastos excluyen ese pago;
+el saldo disponible descuenta gastos y pagos mensuales una sola vez. Un segundo
+campo descuenta además la cuota propuesta. Si el esquema de demostración ya
+estaba instalado, vuelve a ejecutar el SQL completo para agregar los planes de
+cuotas y actualizar la consulta.
+La referencia de agosto disponible en septiembre permite verificar que se usa
+solo información disponible al evaluar. Los datos de la demo tienen tablas
+propias y sus identificadores se resuelven dentro de `demo_rest_s2`.
+
+La prueba SQL optativa carga o actualiza los casos dentro de una transacción,
+verifica las consultas y genera ejemplos HTML antes de revertirla. Puede
+ejecutarse con el esquema de demo instalado o ausente:
+
+```powershell
+$env:UPC_TEST_SQL_DEMO = '1'
+& .\.venv\Scripts\python.exe -m pytest test/test_report_credit_demo.py -q -p no:cacheprovider
+Remove-Item Env:UPC_TEST_SQL_DEMO
+```
 
 ## Documentación
 
@@ -253,8 +318,10 @@ actual con datos de laboratorio e históricos, no la nueva versión solicitada.
 - [Decisiones metodológicas y cuestiones abiertas](docs/decisiones_metodologicas.md).
 - [Línea base verificada de la Fase 1](docs/LINEA_BASE_FASE1.md).
 - [Bitácora de desarrollo](BITACORA_DESARROLLO.md).
-- [Sprint 1 y trazabilidad de historias](README_SPRINT1.md).
+- [Sprint 1 y trazabilidad de historias](docs/README_SPRINT1.md).
 - [Sprint 2: cambios, ejecución, evidencias y pendientes](README_SPRINT2.md).
+- [Sprint 3: alcance, brechas y prueba individual por comando](README_SPRINT3.md).
+- [Escenario reproducible derivado de la fuente fija](docs/SIMULACION_FUENTE_FIJA.md).
 - [Guía de ejecución del Sprint 1](docs/guia_run_sprint1.md).
 - [Configuración y comprobación de SQL Server](docs/conexion_bd.md).
 - [Sprint 2: implementación, evidencias y límites de HU04–HU06](docs/sprint2_hu04_hu06.md).

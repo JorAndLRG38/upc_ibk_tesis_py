@@ -1,8 +1,10 @@
 # Contrato de datos del dataset analítico (HU01, TK-01.1)
 # Unidad de análisis: una solicitud de crédito aprobada a una persona natural
 # con negocio (RUC 10) en la etapa de originación (application scoring).
-# Ajustar nombres y tipos al dataset definitivo (Plan A: data anonimizada del
-# caso de estudio; Plan B: dataset sintético del equipo).
+# Contrato operativo v1 del CSV de laboratorio. La fuente fija del caso se
+# usa solo como simulacion academica; el contrato metodologico v2.2 define
+# las reglas de originacion y etiqueta sin alterar este esquema de entrada.
+# Las columnas SBS de este contrato historico no se usan en el escenario fijo.
 
 dataset:
   nombre: credit_risk_microempresa_ruc10
